@@ -7,6 +7,7 @@ const REQUIRED_ENVS = [
   'DB_USER',
   'DB_PASS',
   'DB_DATABASE',
+  'SALT_ROUNDS',
 ] as const;
 
 export default () => {
