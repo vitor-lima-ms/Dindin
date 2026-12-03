@@ -1,0 +1,38 @@
+import 'vuetify/styles';
+import 'unfonts.css';
+import App from './App.vue';
+import { createApp } from 'vue';
+import { createPinia } from 'pinia';
+import { pt } from 'vuetify/locale';
+import router from './shared/router/index.ts';
+import { aliases, mdi } from 'vuetify/iconsets/mdi-svg';
+import { createRulesPlugin, createVuetify } from 'vuetify';
+import * as components from 'vuetify/components';
+import * as directives from 'vuetify/directives';
+
+const app = createApp(App);
+app.use(createPinia());
+app.use(router);
+const vuetify = createVuetify({
+  components,
+  directives,
+  icons: { aliases, defaultSet: 'mdi', sets: { mdi } },
+  locale: { locale: 'pt', messages: { pt } },
+  theme: {
+    defaultTheme: localStorage.getItem('theme') ?? 'light',
+    themes: {
+      dark: {
+        colors: { primary: '#a2e122', secondary: '#1e3b6f' },
+        dark: true,
+      },
+      light: {
+        colors: { primary: '#1e3b6f', secondary: '#a2e122' },
+        dark: false,
+      },
+    },
+  },
+});
+app.use(vuetify);
+app.use(createRulesPlugin({}, vuetify.locale));
+
+app.mount('#app');
