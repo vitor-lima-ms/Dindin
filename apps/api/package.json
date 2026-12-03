@@ -12,6 +12,8 @@
     "typeorm:pg:main:migration:create": "typeorm migration:create",
     "typeorm:pg:main:migration:run": "nest build && typeorm migration:run -d dist/modules/database/typeorm/postgres/main/dataSource.config.js",
     "typeorm:pg:main:migration:revert": "nest build && typeorm migration:revert -d dist/modules/database/typeorm/postgres/main/dataSource.config.js",
+    "pg:main:seed:run": "nest build && node dist/modules/database/typeorm/postgres/main/seeds/seed.js",
+    "pg:main:seed:reset": "nest build && node dist/modules/database/typeorm/postgres/main/seeds/reset.js",
     "start": "nest start --env-file .env",
     "start:dev": "nest start --env-file .env --watch",
     "start:debug": "nest start --env-file .env --debug --watch",
