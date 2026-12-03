@@ -26,6 +26,12 @@ export class CreateUserTable1796305829662 implements MigrationInterface {
             type: 'varchar',
           },
           {
+            isNullable: false,
+            length: '255',
+            name: 'password_hash',
+            type: 'varchar',
+          },
+          {
             default: 'now()',
             isNullable: false,
             name: 'created_at',

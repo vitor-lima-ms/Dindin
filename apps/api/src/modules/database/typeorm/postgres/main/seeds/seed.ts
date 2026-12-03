@@ -26,8 +26,8 @@ async function main() {
     );
     if (!usersAlreadyBeenSown.rowCount) {
       const usersQueryText = `
-        INSERT INTO users(id, email, first_name, last_name, created_at, updated_at, deleted_at)
-        VALUES ($1, $2, $3, $4, $5, $6, $7);
+        INSERT INTO users(id, email, first_name, last_name, password_hash, created_at, updated_at, deleted_at)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
       `;
       for (const user of usersSeed.users) {
         await client.query(usersQueryText, [
@@ -35,6 +35,7 @@ async function main() {
           user.email,
           user.firstName,
           user.lastName,
+          user.passwordHash,
           user.createdAt,
           user.updatedAt,
           user.deletedAt || null,
