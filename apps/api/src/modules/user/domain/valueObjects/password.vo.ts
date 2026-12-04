@@ -10,10 +10,14 @@ export default class Password {
   }
 
   constructor(password: string) {
-
+    this.value = password;
   }
 
-  private isValid(password: string): boolean {
-    
+  public crypt(saltRounds: number): string {
+    return bcrypt.hashSync(this.value, saltRounds);
+  }
+
+  public compare(other: Password): boolean {
+    return bcrypt.compareSync(other.value, this.value);
   }
 }
