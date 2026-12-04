@@ -61,20 +61,20 @@ export default class User {
   }
 
   constructor(
-    email: Email,
-    firstName: Name,
-    lastName: Name,
-    password: Password,
-    id?: Id,
+    email: string,
+    firstName: string,
+    lastName: string,
+    password: string,
+    id?: string,
     createdAt?: Date,
     updatedAt?: Date,
     deletedAt?: Date,
   ) {
-    this.email = email;
-    this.firstName = firstName;
-    this.lastName = lastName;
-    this.password = password;
-    this.id = id || new Id();
+    this.email = new Email(email);
+    this.firstName = new Name(firstName);
+    this.lastName = new Name(lastName);
+    this.password = new Password(password);
+    this.id = new Id(id);
 
     const now = new Date();
     this.createdAt = createdAt || now;
