@@ -2,11 +2,17 @@ import AppController from './presentation/app.controller.js';
 import { ConfigModule } from '@nestjs/config';
 import configuration from './infra/envConfig.js';
 import HttpLoggerMiddleware from './infra/httpLogger.middleware.js';
+import PGMainTypeOrmModule from '../database/typeorm/postgres/main/pgMainTypeOrm.module.js';
+import UserModule from '../user/user.module.js';
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 
 @Module({
   controllers: [AppController],
-  imports: [ConfigModule.forRoot({ isGlobal: true, load: [configuration] })],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true, load: [configuration] }),
+    PGMainTypeOrmModule,
+    UserModule,
+  ],
   providers: [],
 })
 export class AppModule implements NestModule {
