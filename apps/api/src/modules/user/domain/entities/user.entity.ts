@@ -75,8 +75,10 @@ export default class User {
     this.lastName = lastName;
     this.password = password;
     this.id = id || new Id();
-    this.createdAt = createdAt || new Date();
-    this.updatedAt = updatedAt || new Date();
+
+    const now = new Date();
+    this.createdAt = createdAt || now;
+    this.updatedAt = updatedAt || now;
     this.deletedAt = deletedAt || null;
   }
 }
