@@ -1,10 +1,7 @@
 export default class Email {
-  private value: string;
+  private readonly value: string;
   public getValue(): string {
     return this.value;
-  }
-  public setValue(email: string): void {
-    this.value = email;
   }
 
   constructor(email: string) {
