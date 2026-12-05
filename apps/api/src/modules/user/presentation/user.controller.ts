@@ -1,5 +1,5 @@
-import CriticalError from '../../../shared/errors/critical.error.js';
 import EmailAlreadyTakenError from '../app/errors/emailAlreadyTaken.error.js';
+import InternalError from '../../../shared/errors/internal.error.js';
 import {
   BadRequestException,
   Body,
@@ -27,7 +27,7 @@ export default class UserController {
       if (error instanceof EmailAlreadyTakenError)
         throw new BadRequestException('Erro ao criar o usuário');
 
-      if (error instanceof CriticalError)
+      if (error instanceof InternalError)
         throw new InternalServerErrorException(undefined, { cause: error });
 
       throw new InternalServerErrorException();

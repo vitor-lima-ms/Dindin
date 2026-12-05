@@ -1,7 +1,7 @@
 import { ConfigService } from '@nestjs/config';
-import CriticalError from '../../../../shared/errors/critical.error.js';
 import EmailAlreadyTakenError from '../../app/errors/emailAlreadyTaken.error.js';
 import { Injectable } from '@nestjs/common';
+import InternalError from '../../../../shared/errors/internal.error.js';
 import { IUserRepositoryPort } from '../../app/ports/user.repository.port.js';
 import PGMainTypeOrmProvider from '../../../database/typeorm/postgres/main/pgMainTypeOrm.provider.js';
 import { QueryFailedError } from 'typeorm';
@@ -53,7 +53,7 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
         throw new EmailAlreadyTakenError();
       }
 
-      throw new CriticalError(error);
+      throw new InternalError(error);
     }
   }
 
@@ -73,7 +73,7 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
     } catch (error) {
       if (error instanceof EmailAlreadyTakenError) throw error;
 
-      throw new CriticalError(error);
+      throw new InternalError(error);
     }
   }
 }
