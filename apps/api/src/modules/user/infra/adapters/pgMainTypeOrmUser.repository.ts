@@ -1,8 +1,11 @@
 import { ConfigService } from '@nestjs/config';
+import CriticalError from '../../../../shared/errors/critical.error.js';
+import EmailAlreadyTakenError from '../../app/errors/emailAlreadyTaken.error.js';
+import { Injectable } from '@nestjs/common';
 import { IUserRepositoryPort } from '../../app/ports/user.repository.port.js';
 import PGMainTypeOrmProvider from '../../../database/typeorm/postgres/main/pgMainTypeOrm.provider.js';
+import { QueryFailedError } from 'typeorm';
 import User from '../../domain/entities/user.entity.js';
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
 
 @Injectable()
 export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort {
@@ -43,43 +46,34 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
           );
         });
     } catch (error) {
-      throw new InternalServerErrorException('ERROR_ON_SAVE_USER', {
-        cause: error,
-      });
+      if (
+        error instanceof QueryFailedError
+        && error.driverError?.code === '23505'
+      ) {
+        throw new EmailAlreadyTakenError();
+      }
+
+      throw new CriticalError(error);
     }
   }
 
-  public async findByEmail(email: string): Promise<User | null> {
+  public async assertsUniqueEmail(email: string): Promise<null> {
     try {
       const qb = this.pgMainTypeOrmProvider
         .getDataSource()
         .createQueryBuilder();
-      qb.select(['id', 'email']);
-      qb.select('first_name', 'firstName');
-      qb.select('last_name', 'lastName');
-      qb.select('password_hash', 'passsword');
-      qb.select('created_at', 'createdAt');
-      qb.select('update_at', 'updatedAt');
-      qb.select('deleted_at', 'deletedAt');
+      qb.select('id');
       qb.from('users', 'u');
-      qb.where('email = :email', { email });
+      qb.where('lower(email) = lower(:email)', { email });
+      qb.andWhere('deleted_at is NULL');
       const raw = await qb.getRawOne();
-      if (!raw) return null;
 
-      return new User(
-        raw.email,
-        raw.firstName,
-        raw.lastName,
-        raw.password,
-        raw.id,
-        raw.createdAt,
-        raw.updatedAt,
-        raw.deletedAt,
-      );
+      if (!raw) return null;
+      throw new EmailAlreadyTakenError();
     } catch (error) {
-      throw new InternalServerErrorException('ERROR_ON_FIND_USER_BY_EMAIL', {
-        cause: error,
-      });
+      if (error instanceof EmailAlreadyTakenError) throw error;
+
+      throw new CriticalError(error);
     }
   }
 }

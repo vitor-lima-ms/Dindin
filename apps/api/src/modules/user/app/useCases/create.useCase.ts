@@ -1,4 +1,3 @@
-import { BadRequestException } from '@nestjs/common';
 import { Inject } from '@nestjs/common';
 import { IUserRepositoryPort } from '../ports/user.repository.port.js';
 import User from '../../domain/entities/user.entity.js';
@@ -39,9 +38,8 @@ export class CreateUserUC {
   ) {}
 
   public async execute(dto: CreateUserInputDTO): Promise<CreateUserOutputDTO> {
-    const existingUser = await this.userRepository.findByEmail(dto.email);
-    if (existingUser) throw new BadRequestException('Erro ao criar o usuário');
-    
+    await this.userRepository.assertsUniqueEmail(dto.email);
+
     const user = new User(dto.email, dto.firstName, dto.lastName, dto.password);
     const savedUser = await this.userRepository.save(user);
 
