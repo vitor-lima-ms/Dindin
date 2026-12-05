@@ -46,11 +46,11 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
           );
         });
     } catch (error) {
-      if (
-        error instanceof QueryFailedError
-        && error.driverError?.code === '23505'
-      ) {
-        throw new EmailAlreadyTakenError();
+      if (error instanceof QueryFailedError) {
+        if (error.driverError?.code === '23505')
+          throw new EmailAlreadyTakenError();
+
+        throw new InternalError(error.driverError);
       }
 
       throw new InternalError(error);
@@ -72,6 +72,9 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
       throw new EmailAlreadyTakenError();
     } catch (error) {
       if (error instanceof EmailAlreadyTakenError) throw error;
+
+      if (error instanceof QueryFailedError)
+        throw new InternalError(error.driverError);
 
       throw new InternalError(error);
     }
