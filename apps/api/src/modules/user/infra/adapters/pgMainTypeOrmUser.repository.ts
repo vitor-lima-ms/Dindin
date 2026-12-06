@@ -14,7 +14,7 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
     private readonly pgMainTypeOrmProvider: PGMainTypeOrmProvider,
   ) {}
 
-  public async save(user: User): Promise<User> {
+  public async create(user: User): Promise<User> {
     try {
       return await this.pgMainTypeOrmProvider
         .getDataSource()
