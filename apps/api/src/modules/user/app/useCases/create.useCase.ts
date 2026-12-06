@@ -6,19 +6,19 @@ import { IsEmail, Length, Matches } from 'class-validator';
 
 export class CreateUserInputDTO {
   @IsEmail()
-  email: string;
+  public email: string;
 
   @Length(2)
-  firstName: string;
+  public firstName: string;
 
   @Length(2)
-  lastName: string;
+  public lastName: string;
 
   @Length(6, 12)
   @Matches(
     /^(?=[^a-z]*[a-z])(?=[^A-Z]*[A-Z])(?=[^\d]*[\d])(?=[^!@#$%&*()_=+]*[!@#$%&*()_=+])/g,
   )
-  password: string;
+  public password: string;
 }
 export class CreateUserOutputDTO {
   constructor(
