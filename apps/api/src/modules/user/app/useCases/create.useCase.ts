@@ -41,15 +41,15 @@ export class CreateUserUC {
     await this.userRepository.assertsUniqueEmail(dto.email);
 
     const user = new User(dto.email, dto.firstName, dto.lastName, dto.password);
-    const savedUser = await this.userRepository.create(user);
+    const createdUser = await this.userRepository.create(user);
 
     return new CreateUserOutputDTO(
-      savedUser.getCreatedAt().toISOString(),
-      savedUser.getEmail().getValue(),
-      savedUser.getFirstName().getValue(),
-      savedUser.getId().getValue(),
-      savedUser.getLastName().getValue(),
-      savedUser.getUpdatedAt().toISOString(),
+      createdUser.getCreatedAt().toISOString(),
+      createdUser.getEmail().getValue(),
+      createdUser.getFirstName().getValue(),
+      createdUser.getId().getValue(),
+      createdUser.getLastName().getValue(),
+      createdUser.getUpdatedAt().toISOString(),
     );
   }
 }
