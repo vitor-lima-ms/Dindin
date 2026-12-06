@@ -41,7 +41,7 @@ export class CreateUserUC {
     await this.userRepository.assertsUniqueEmail(dto.email);
 
     const user = new User(dto.email, dto.firstName, dto.lastName, dto.password);
-    const savedUser = await this.userRepository.save(user);
+    const savedUser = await this.userRepository.create(user);
 
     return new CreateUserOutputDTO(
       savedUser.getCreatedAt().toISOString(),
