@@ -1,4 +1,5 @@
 import { ConfigService } from '@nestjs/config';
+import { CreateUserOutputDTO } from '../../app/ports/user.repository.port.js';
 import EmailAlreadyTakenError from '../../app/errors/emailAlreadyTaken.error.js';
 import EmailVerification from '../../../mailer/domain/entities/emailVerification.entity.js';
 import { IMailerRepositoryPort } from '../../../mailer/app/ports/mailer.repository.port.js';
@@ -20,7 +21,7 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
     private readonly pgMainTypeOrmProvider: PGMainTypeOrmProvider,
   ) {}
 
-  public async create(user: User): Promise<User> {
+  public async create(user: User): Promise<CreateUserOutputDTO> {
     try {
       return await this.pgMainTypeOrmProvider
         .getDataSource()
@@ -41,17 +42,17 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
           const rawUser = (await userQb.execute()).raw[0];
 
           const emailVerification = new EmailVerification(rawUser.id);
-          await this.mailerRepository.create(emailVerification);
+          const rawEmailVerification =
+            await this.mailerRepository.create(emailVerification);
 
-          return new User(
+          return new CreateUserOutputDTO(
+            rawUser.created_at,
             rawUser.email,
             rawUser.first_name,
-            rawUser.last_name,
-            rawUser.password_hash,
             rawUser.id,
-            rawUser.created_at,
+            rawUser.last_name,
             rawUser.updated_at,
-            rawUser.deleted_at,
+            rawEmailVerification.getVerificationToken().getValue(),
           );
         });
     } catch (error) {
