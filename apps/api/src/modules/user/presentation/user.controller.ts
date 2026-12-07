@@ -1,7 +1,7 @@
-import { CreateUserOutputDTO } from '../app/ports/user.repository.port.js';
 import EmailAlreadyTakenError from '../app/errors/emailAlreadyTaken.error.js';
 import InternalError from '../../../shared/errors/internal.error.js';
-import UserAlreadyHasVerificationToken from '../../mailer/app/errors/userAlreadyHasVerificationToken.error.js';
+import MailerServiceError from '../../mailer/app/errors/mailerService.error.js';
+import UserAlreadyHasVerificationToken from '../app/errors/userAlreadyHasVerificationToken.error.js';
 import {
   BadRequestException,
   Body,
@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import {
   CreateUserInputDTO,
+  CreateUserOutputDTO,
   CreateUserUC,
 } from '../app/useCases/create.useCase.js';
 
@@ -38,10 +39,13 @@ export default class UserController {
       if (error instanceof UserAlreadyHasVerificationToken)
         throw new BadRequestException(genericMessage);
 
+      if (error instanceof MailerServiceError)
+        throw new InternalServerErrorException(undefined, { cause: error });
+
       if (error instanceof InternalError)
         throw new InternalServerErrorException(undefined, { cause: error });
 
-      throw new InternalServerErrorException();
+      throw new InternalServerErrorException(undefined, { cause: error });
     }
   }
 }

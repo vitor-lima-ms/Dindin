@@ -14,7 +14,6 @@ export class CreateSeedsTable1796306474275 implements MigrationInterface {
           },
           {
             isNullable: false,
-            isUnique: true,
             length: '255',
             name: 'file_name',
             type: 'varchar',
@@ -29,6 +28,10 @@ export class CreateSeedsTable1796306474275 implements MigrationInterface {
         name: 'seeds',
       }),
     );
+    await queryRunner.query(`
+        CREATE UNIQUE INDEX "UQ_seeds_file_name"
+        ON "seeds" ("file_name")
+    `);
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

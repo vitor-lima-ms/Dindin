@@ -13,7 +13,7 @@ async function main() {
       `SELECT tablename FROM pg_tables WHERE schemaname IN ('${SCHEMAS_TO_RESET.join(', ')}')`,
     );
     for (const tableToDrop of tablesToDrop.rows) {
-      await client.query(`DROP TABLE ${tableToDrop.tablename}`);
+      await client.query(`DROP TABLE ${tableToDrop.tablename} CASCADE`);
     }
     await client.query('COMMIT');
   } catch (error) {

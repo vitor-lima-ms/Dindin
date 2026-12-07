@@ -1,7 +1,6 @@
 import EmailVerification from '../../domain/entities/emailVerification.entity.js';
 
 export interface IMailerRepositoryPort {
-  create(emailVerification: EmailVerification): Promise<EmailVerification>;
   findByUserId(userId: string): Promise<EmailVerification>;
 }
 

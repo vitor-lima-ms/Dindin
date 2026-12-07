@@ -12,7 +12,7 @@ export class CreateEmailVerificationTable1796429042389 implements MigrationInter
             name: 'id',
             type: 'uuid',
           },
-          { isNullable: false, isUnique: true, name: 'user_id', type: 'uuid' },
+          { isNullable: false, name: 'user_id', type: 'uuid' },
           {
             default: 'uuidv7()',
             isNullable: false,
@@ -39,6 +39,10 @@ export class CreateEmailVerificationTable1796429042389 implements MigrationInter
         name: 'email_verification',
       }),
     );
+    await queryRunner.query(`
+        CREATE UNIQUE INDEX "UQ_email_verification_user_id"
+        ON "email_verification" ("user_id")
+    `);
     await queryRunner.query(`
         CREATE INDEX "IDX_email_verification_pending_created_at"
         ON "email_verification" ("created_at")

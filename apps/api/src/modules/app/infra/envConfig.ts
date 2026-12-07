@@ -12,6 +12,7 @@ const REQUIRED_ENVS = [
   'RESEND_API_KEY',
   'FROM_MAIL',
   'TEMPLATE_ID',
+  'MAILER_ENDPOINT',
 ] as const;
 
 export default () => {

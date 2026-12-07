@@ -1,4 +1,3 @@
-import { CreateUserOutputDTO } from '../ports/user.repository.port.js';
 import { IMailerServicePort } from '../../../mailer/app/ports/mailer.service.port.js';
 import { Inject } from '@nestjs/common';
 import { IUserRepositoryPort } from '../ports/user.repository.port.js';
@@ -23,6 +22,16 @@ export class CreateUserInputDTO {
   )
   public password: string;
 }
+export class CreateUserOutputDTO {
+  constructor(
+    public readonly createdAt: Date,
+    public readonly email: string,
+    public readonly firstName: string,
+    public readonly id: string,
+    public readonly lastName: string,
+    public readonly updatedAt: Date,
+  ) {}
+}
 
 export class CreateUserUC {
   constructor(
@@ -44,6 +53,13 @@ export class CreateUserUC {
       createdUser.email,
     );
 
-    return createdUser;
+    return new CreateUserOutputDTO(
+      createdUser.createdAt,
+      createdUser.email,
+      createdUser.firstName,
+      createdUser.id,
+      createdUser.lastName,
+      createdUser.updatedAt,
+    );
   }
 }
