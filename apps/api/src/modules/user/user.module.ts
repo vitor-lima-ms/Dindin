@@ -1,4 +1,5 @@
 import { CreateUserUC } from './app/useCases/create.useCase.js';
+import MailerModule from '../mailer/mailer.module.js';
 import { Module } from '@nestjs/common';
 import PGMainTypeOrmModule from '../database/typeorm/postgres/main/pgMainTypeOrm.module.js';
 import PGMainTypeOrmUserRepository from './infra/adapters/pgMainTypeOrmUser.repository.js';
@@ -7,7 +8,7 @@ import UserController from './presentation/user.controller.js';
 
 @Module({
   controllers: [UserController],
-  imports: [PGMainTypeOrmModule],
+  imports: [MailerModule, PGMainTypeOrmModule],
   providers: [
     CreateUserUC,
     { provide: USER_REPOSITORY, useClass: PGMainTypeOrmUserRepository },

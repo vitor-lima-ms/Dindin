@@ -1,16 +1,22 @@
 import { ConfigService } from '@nestjs/config';
 import EmailAlreadyTakenError from '../../app/errors/emailAlreadyTaken.error.js';
-import { Injectable } from '@nestjs/common';
+import EmailVerification from '../../../mailer/domain/entities/emailVerification.entity.js';
+import { IMailerRepositoryPort } from '../../../mailer/app/ports/mailer.repository.port.js';
 import InternalError from '../../../../shared/errors/internal.error.js';
 import { IUserRepositoryPort } from '../../app/ports/user.repository.port.js';
+import { MAILER_REPOSITORY } from '../../../mailer/app/ports/mailer.repository.port.js';
 import PGMainTypeOrmProvider from '../../../database/typeorm/postgres/main/pgMainTypeOrm.provider.js';
 import { QueryFailedError } from 'typeorm';
 import User from '../../domain/entities/user.entity.js';
+import UserAlreadyHasVerificationToken from '../../../mailer/app/errors/userAlreadyHasVerificationToken.error.js';
+import { Inject, Injectable } from '@nestjs/common';
 
 @Injectable()
 export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort {
   constructor(
     private readonly configService: ConfigService,
+    @Inject(MAILER_REPOSITORY)
+    private readonly mailerRepository: IMailerRepositoryPort,
     private readonly pgMainTypeOrmProvider: PGMainTypeOrmProvider,
   ) {}
 
@@ -19,9 +25,9 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
       return await this.pgMainTypeOrmProvider
         .getDataSource()
         .transaction(async (manager) => {
-          const qb = manager.createQueryBuilder().insert();
-          qb.into('users');
-          qb.values({
+          const userQb = manager.createQueryBuilder().insert();
+          userQb.into('users');
+          userQb.values({
             email: user.getEmail().getValue(),
             first_name: user.getFirstName().getValue(),
             last_name: user.getLastName().getValue(),
@@ -29,20 +35,23 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
               .getPassword()
               .crypt(Number(this.configService.get<string>('SALT_ROUNDS'))!), // Podemos utilizar '!' pois, na inicialização do projeto, há uma verificação das variáveis de ambiente obrigatórias, dentre as quais 'SALT_ROUNDS' está presente
           });
-          qb.returning(
+          userQb.returning(
             'id, email, first_name, last_name, password_hash, created_at, updated_at, deleted_at',
           );
-          const raw = (await qb.execute()).raw[0];
+          const rawUser = (await userQb.execute()).raw[0];
+
+          const emailVerification = new EmailVerification(rawUser.id);
+          await this.mailerRepository.create(emailVerification);
 
           return new User(
-            raw.email,
-            raw.first_name,
-            raw.last_name,
-            raw.password_hash,
-            raw.id,
-            raw.created_at,
-            raw.updated_at,
-            raw.deleted_at,
+            rawUser.email,
+            rawUser.first_name,
+            rawUser.last_name,
+            rawUser.password_hash,
+            rawUser.id,
+            rawUser.created_at,
+            rawUser.updated_at,
+            rawUser.deleted_at,
           );
         });
     } catch (error) {
@@ -52,6 +61,8 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
 
         throw new InternalError(error.driverError);
       }
+
+      if (error instanceof UserAlreadyHasVerificationToken) throw error;
 
       throw new InternalError(error);
     }

@@ -1,13 +1,17 @@
 const REQUIRED_ENVS = [
   'NODE_ENV',
-  'LOG_REQUESTS',
+  'API_BASE_URL',
   'PORT',
+  'LOG_REQUESTS',
   'DB_HOST',
   'DB_PORT',
   'DB_USER',
   'DB_PASS',
   'DB_DATABASE',
   'SALT_ROUNDS',
+  'RESEND_API_KEY',
+  'FROM_MAIL',
+  'TEMPLATE_ID',
 ] as const;
 
 export default () => {
