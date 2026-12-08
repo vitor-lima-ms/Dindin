@@ -1,6 +1,6 @@
-export default class UserAlreadyHasVerificationToken extends Error {
+export default class UserAlreadyHasVerificationTokenError extends Error {
   constructor() {
     super();
-    this.name = 'UserAlreadyHasVerificationToken';
+    this.name = 'UserAlreadyHasVerificationTokenError';
   }
 }

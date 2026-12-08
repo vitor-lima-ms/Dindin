@@ -1,13 +1,19 @@
+import DeadlineForVerifyEmailExpiredError from '../app/errors/deadlineForVerifyEmailExpired.error.js';
 import EmailAlreadyTakenError from '../app/errors/emailAlreadyTaken.error.js';
-import InternalError from '../../../shared/errors/internal.error.js';
 import MailerServiceError from '../../mailer/app/errors/mailerService.error.js';
-import UserAlreadyHasVerificationToken from '../app/errors/userAlreadyHasVerificationToken.error.js';
+import SuccessMessageOutputDTO from '../../../shared/dtos/successMessageOutput.dto.js';
+import UserAlreadyHasVerificationTokenError from '../app/errors/userAlreadyHasVerificationToken.error.js';
+import UserAlreadyVerifiedEmailError from '../app/errors/userAlreadyVerifiedEmail.error.js';
+import UserNotFoundError from '../app/errors/userNotFound.error.js';
+import VerificationTokenDiffersError from '../app/errors/verificationTokenDiffers.error.js';
 import {
   BadRequestException,
   Body,
   Controller,
   InternalServerErrorException,
   Logger,
+  NotFoundException,
+  Patch,
   Post,
 } from '@nestjs/common';
 import {
@@ -15,12 +21,19 @@ import {
   CreateUserOutputDTO,
   CreateUserUC,
 } from '../app/useCases/create.useCase.js';
+import {
+  VerifyUserEmailInputDTO,
+  VerifyUserEmailUC,
+} from '../app/useCases/verifyEmail.useCase.js';
 
 @Controller('user')
 export default class UserController {
   private readonly logger = new Logger(UserController.name);
 
-  constructor(private readonly createUserUC: CreateUserUC) {}
+  constructor(
+    private readonly createUserUC: CreateUserUC,
+    private readonly verifyUserEmailUC: VerifyUserEmailUC,
+  ) {}
 
   @Post()
   public async create(
@@ -36,14 +49,41 @@ export default class UserController {
       if (error instanceof EmailAlreadyTakenError)
         throw new BadRequestException(genericMessage);
 
-      if (error instanceof UserAlreadyHasVerificationToken)
+      if (error instanceof UserAlreadyHasVerificationTokenError)
         throw new BadRequestException(genericMessage);
 
       if (error instanceof MailerServiceError)
         throw new InternalServerErrorException(undefined, { cause: error });
 
-      if (error instanceof InternalError)
+      throw new InternalServerErrorException(undefined, { cause: error });
+    }
+  }
+
+  @Patch('/verifyEmail')
+  public async verifyEmail(
+    @Body() dto: VerifyUserEmailInputDTO,
+  ): Promise<SuccessMessageOutputDTO> {
+    try {
+      return await this.verifyUserEmailUC.execute(dto);
+    } catch (error) {
+      this.logger.error(error);
+
+      if (error instanceof UserAlreadyVerifiedEmailError)
+        throw new BadRequestException('O usuário já verificou o e-mail');
+
+      if (error instanceof VerificationTokenDiffersError)
+        throw new BadRequestException('Erro ao verificar o e-mail');
+
+      if (error instanceof UserNotFoundError)
+        throw new NotFoundException('Usuário não encontrado');
+
+      if (error instanceof MailerServiceError)
         throw new InternalServerErrorException(undefined, { cause: error });
+
+      if (error instanceof DeadlineForVerifyEmailExpiredError)
+        throw new BadRequestException(
+          'Prazo para verificação expirado. Um novo token foi enviado para o e-mail cadastrado',
+        );
 
       throw new InternalServerErrorException(undefined, { cause: error });
     }

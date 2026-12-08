@@ -1,9 +1,11 @@
 import { ConfigService } from '@nestjs/config';
+import EmailVerification from '../../domain/entities/emailVerification.entity.js';
 import { IMailerServicePort } from '../../app/ports/mailer.service.port.js';
 import { Injectable } from '@nestjs/common';
 import MailerServiceError from '../../app/errors/mailerService.error.js';
 import { randomUUIDv7 } from 'node:crypto';
 import { setTimeout } from 'node:timers/promises';
+import User from '../../../user/domain/entities/user.entity.js';
 import { CreateEmailOptions, ErrorResponse, Resend } from 'resend';
 
 @Injectable()
@@ -11,9 +13,8 @@ export default class ResendMailerService implements IMailerServicePort {
   constructor(private readonly configService: ConfigService) {}
 
   public async sendEmailConfirmationMail(
-    userId: string,
-    verificationToken: string,
-    to: string,
+    emailVerification: EmailVerification,
+    user: User,
   ): Promise<void> {
     const resend = new Resend(this.configService.get('RESEND_API_KEY'));
     const emailOptions: CreateEmailOptions = {
@@ -24,11 +25,13 @@ export default class ResendMailerService implements IMailerServicePort {
         variables: {
           API_BASE_URL: this.configService.get('API_BASE_URL')!,
           MAILER_ENDPOINT: this.configService.get('MAILER_ENDPOINT')!,
-          USER_ID: userId,
-          VERIFICATION_TOKEN: verificationToken,
+          USER_ID: emailVerification.getUserId().getValue(),
+          VERIFICATION_TOKEN: emailVerification
+            .getVerificationToken()
+            .getValue(),
         },
       },
-      to,
+      to: user.getEmail().getValue(),
     };
     const idempotencyKey = randomUUIDv7();
     let { error } = await resend.emails.send(emailOptions, { idempotencyKey });

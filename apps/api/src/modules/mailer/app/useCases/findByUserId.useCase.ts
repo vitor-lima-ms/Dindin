@@ -1,16 +1,21 @@
-import { IMailerRepositoryPort } from '../ports/mailer.repository.port.js';
+import EmailVerification from '../../domain/entities/emailVerification.entity.js';
 import { Inject } from '@nestjs/common';
 import { IsUUID } from 'class-validator';
-import { MAILER_REPOSITORY } from '../ports/mailer.repository.port.js';
+import { IMailerRepositoryPort, MAILER_REPOSITORY } from '../ports/mailer.repository.port.js';
 
 export class FindEmailVerificationByUserIdInputDTO {
   @IsUUID(7)
   public userId: string;
+
+  constructor(userId: string) {
+    this.userId = userId;
+  }
 }
-export class FindEmailVerificationByUserIdOutputDTO {
+class FindEmailVerificationByUserIdOutputDTO {
   constructor(
-    public readonly createdAt: string,
-    public readonly verifiedAt: string | null,
+    public readonly createdAt: Date,
+    public readonly userId: string,
+    public readonly verifiedAt: Date | null,
     public readonly verificationToken: string,
   ) {}
 }
@@ -24,14 +29,15 @@ export class FindEmailVerificationByUserIdUC {
   public async execute(
     dto: FindEmailVerificationByUserIdInputDTO,
   ): Promise<FindEmailVerificationByUserIdOutputDTO> {
-    const emailVerification = await this.mailerRepository.findByUserId(
-      dto.userId,
+    const emailVerificationFromRepo = await this.mailerRepository.findByUserId(
+      new EmailVerification(dto.userId),
     );
 
     return new FindEmailVerificationByUserIdOutputDTO(
-      emailVerification.getCreatedAt().toISOString(),
-      emailVerification.getVerifiedAt()?.toISOString() || null,
-      emailVerification.getVerificationToken().getValue(),
+      emailVerificationFromRepo.getCreatedAt(),
+      emailVerificationFromRepo.getUserId().getValue(),
+      emailVerificationFromRepo.getVerifiedAt(),
+      emailVerificationFromRepo.getVerificationToken().getValue(),
     );
   }
 }

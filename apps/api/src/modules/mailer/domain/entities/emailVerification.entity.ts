@@ -51,4 +51,10 @@ export default class EmailVerification {
 
     return now - this.createdAt.getTime() <= fifteenMinInMilisecs;
   }
+
+  public equals(other: EmailVerification): boolean {
+    return (
+      this.verificationToken.getValue() === other.verificationToken.getValue()
+    );
+  }
 }

@@ -1,8 +1,10 @@
+import EmailVerification from '../../domain/entities/emailVerification.entity.js';
+import User from '../../../user/domain/entities/user.entity.js';
+
 export interface IMailerServicePort {
   sendEmailConfirmationMail(
-    userId: string,
-    verificationToken: string,
-    to: string,
+    emailVerification: EmailVerification,
+    user: User,
   ): Promise<void>;
 }
 

@@ -1,13 +1,17 @@
 import { ConfigService } from '@nestjs/config';
-import { CreateUserReturnType } from '../../app/ports/user.repository.port.js';
 import EmailAlreadyTakenError from '../../app/errors/emailAlreadyTaken.error.js';
+import Id from '../../domain/valueObjects/id.vo.js';
 import { Injectable } from '@nestjs/common';
 import InternalError from '../../../../shared/errors/internal.error.js';
-import { IUserRepositoryPort } from '../../app/ports/user.repository.port.js';
 import PGMainTypeOrmProvider from '../../../database/typeorm/postgres/main/pgMainTypeOrm.provider.js';
 import { QueryFailedError } from 'typeorm';
 import User from '../../domain/entities/user.entity.js';
-import UserAlreadyHasVerificationToken from '../../app/errors/userAlreadyHasVerificationToken.error.js';
+import UserAlreadyHasVerificationTokenError from '../../app/errors/userAlreadyHasVerificationToken.error.js';
+import UserNotFoundError from '../../app/errors/userNotFound.error.js';
+import {
+  CreateUserReturnType,
+  IUserRepositoryPort,
+} from '../../app/ports/user.repository.port.js';
 
 @Injectable()
 export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort {
@@ -16,18 +20,20 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
     private readonly pgMainTypeOrmProvider: PGMainTypeOrmProvider,
   ) {}
 
-  public async assertsUniqueEmail(email: string): Promise<null> {
+  public async assertsUniqueEmail(user: User): Promise<null> {
     try {
       const qb = this.pgMainTypeOrmProvider
         .getDataSource()
         .createQueryBuilder();
       qb.select('id');
       qb.from('users', 'u');
-      qb.where('lower(email) = lower(:email)', { email });
+      qb.where('lower(email) = lower(:email)', {
+        email: user.getEmail().getValue(),
+      });
       qb.andWhere('deleted_at is NULL');
       const raw = await qb.getRawOne();
-
       if (!raw) return null;
+
       throw new EmailAlreadyTakenError();
     } catch (error) {
       if (error instanceof EmailAlreadyTakenError) throw error;
@@ -91,10 +97,35 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
           errorCode === '23505'
           && errorConstraint === 'UQ_email_verification_user_id'
         )
-          throw new UserAlreadyHasVerificationToken();
+          throw new UserAlreadyHasVerificationTokenError();
 
         throw new InternalError(error.driverError);
       }
+
+      throw new InternalError(error);
+    }
+  }
+
+  public async findById(id: Id): Promise<User> {
+    try {
+      const qb = this.pgMainTypeOrmProvider
+        .getDataSource()
+        .createQueryBuilder();
+      qb.select('email');
+      qb.addSelect('first_name', 'firstName');
+      qb.addSelect('last_name', 'lastName');
+      qb.addSelect('password_hash', 'password');
+      qb.from('users', 'u');
+      qb.where('id = :id', { id: id.getValue() });
+      const raw = await qb.getRawOne();
+      if (!raw) throw new UserNotFoundError();
+
+      return new User(raw.email, raw.firstName, raw.lastName, raw.password);
+    } catch (error) {
+      if (error instanceof UserNotFoundError) throw error;
+
+      if (error instanceof QueryFailedError)
+        throw new InternalError(error.driverError);
 
       throw new InternalError(error);
     }

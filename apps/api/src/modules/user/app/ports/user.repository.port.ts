@@ -1,3 +1,4 @@
+import Id from '../../domain/valueObjects/id.vo.js';
 import User from '../../domain/entities/user.entity.js';
 
 export class CreateUserReturnType {
@@ -13,8 +14,9 @@ export class CreateUserReturnType {
 }
 
 export interface IUserRepositoryPort {
-  assertsUniqueEmail(email: string): Promise<null>;
+  assertsUniqueEmail(user: User): Promise<null>;
   create(user: User): Promise<CreateUserReturnType>;
+  findById(id: Id): Promise<User>;
 }
 
 export const USER_REPOSITORY = Symbol('USER_REPOSITORY');
