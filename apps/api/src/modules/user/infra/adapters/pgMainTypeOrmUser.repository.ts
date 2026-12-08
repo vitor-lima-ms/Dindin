@@ -111,7 +111,7 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
       const qb = this.pgMainTypeOrmProvider
         .getDataSource()
         .createQueryBuilder();
-      qb.select('email');
+      qb.select(['id', 'email']);
       qb.addSelect('first_name', 'firstName');
       qb.addSelect('last_name', 'lastName');
       qb.addSelect('password_hash', 'password');
@@ -120,7 +120,13 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
       const raw = await qb.getRawOne();
       if (!raw) throw new UserNotFoundError();
 
-      return new User(raw.email, raw.firstName, raw.lastName, raw.password);
+      return new User(
+        raw.email,
+        raw.firstName,
+        raw.lastName,
+        raw.password,
+        raw.id,
+      );
     } catch (error) {
       if (error instanceof UserNotFoundError) throw error;
 
