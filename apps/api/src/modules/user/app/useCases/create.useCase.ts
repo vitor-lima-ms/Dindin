@@ -1,5 +1,6 @@
 import EmailVerification from '../../../mailer/domain/entities/emailVerification.entity.js';
 import { Inject } from '@nestjs/common';
+import { Transform } from 'class-transformer';
 import User from '../../domain/entities/user.entity.js';
 import {
   IMailerServicePort,
@@ -15,9 +16,11 @@ export class CreateUserInputDTO {
   @IsEmail()
   public email: string;
 
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @Length(2)
   public firstName: string;
 
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @Length(2)
   public lastName: string;
 
