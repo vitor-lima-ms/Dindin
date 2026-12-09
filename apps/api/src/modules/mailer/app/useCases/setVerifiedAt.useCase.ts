@@ -4,19 +4,12 @@ import {
   IMailerRepositoryPort,
   MAILER_REPOSITORY,
 } from '../ports/mailer.repository.port.js';
-import { IsDate, IsUUID } from 'class-validator';
 
 export class SetEmailVerificationVerifiedAtInputDTO {
-  @IsUUID(7)
-  public userId: string;
-
-  @IsDate()
-  public verifiedAt: Date;
-
-  constructor(userId: string, verifiedAt: Date) {
-    this.userId = userId;
-    this.verifiedAt = verifiedAt;
-  }
+  constructor(
+    public readonly userId: string,
+    public readonly verifiedAt: Date,
+  ) {}
 }
 
 export class SetEmailVerificationVerifiedAtUC {

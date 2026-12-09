@@ -1,15 +1,12 @@
 import EmailVerification from '../../domain/entities/emailVerification.entity.js';
 import { Inject } from '@nestjs/common';
-import { IsUUID } from 'class-validator';
-import { IMailerRepositoryPort, MAILER_REPOSITORY } from '../ports/mailer.repository.port.js';
+import {
+  IMailerRepositoryPort,
+  MAILER_REPOSITORY,
+} from '../ports/mailer.repository.port.js';
 
 export class GenerateNewEmailVerificationTokenInputDTO {
-  @IsUUID(7)
-  public userId: string;
-
-  constructor(userId: string) {
-    this.userId = userId;
-  }
+  constructor(public readonly userId: string) {}
 }
 class GenerateNewEmailVerificationTokenOutputDTO {
   constructor(
