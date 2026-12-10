@@ -1,4 +1,4 @@
-import App from '../App.vue';
+import App from '../infra/shared/ui/App.vue';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 

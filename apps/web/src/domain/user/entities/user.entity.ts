@@ -1,0 +1,81 @@
+import AccessingUndefinedPropertyError from '@/domain/shared/errors/accessingUndefineProperty.error.js';
+import Email from '../valueObjects/email.vo.js';
+import Id from '../valueObjects/id.vo.js';
+import Name from '../valueObjects/name.vo.js';
+import Password from '../valueObjects/password.vo.js';
+
+export default class User {
+  private id!: Id;
+  public getId(): Id {
+    if (!this.id) throw new AccessingUndefinedPropertyError();
+
+    return this.id;
+  }
+
+  private email!: Email;
+  public getEmail(): Email {
+    if (!this.email) throw new AccessingUndefinedPropertyError();
+
+    return this.email;
+  }
+
+  private firstName!: Name;
+  public getFirstName(): Name {
+    if (!this.firstName) throw new AccessingUndefinedPropertyError();
+
+    return this.firstName;
+  }
+
+  private lastName!: Name;
+  public getLastName(): Name {
+    if (!this.lastName) throw new AccessingUndefinedPropertyError();
+
+    return this.lastName;
+  }
+
+  private password!: Password;
+  public getPassword(): Password {
+    if (!this.password) throw new AccessingUndefinedPropertyError();
+
+    return this.password;
+  }
+
+  private createdAt!: Date;
+  public getCreatedAt(): Date {
+    if (!this.createdAt) throw new AccessingUndefinedPropertyError();
+
+    return this.createdAt;
+  }
+
+  private updatedAt!: Date;
+  public getUpdatedAt(): Date {
+    if (!this.updatedAt) throw new AccessingUndefinedPropertyError();
+
+    return this.updatedAt;
+  }
+
+  private deletedAt!: Date | null;
+  public getDeletedAt(): Date | null {
+    if (this.deletedAt === undefined)
+      throw new AccessingUndefinedPropertyError();
+
+    return this.deletedAt;
+  }
+
+  private constructor() {}
+
+  static createUser(
+    email: string,
+    firstName: string,
+    lastName: string,
+    password: string,
+  ): User {
+    const userToCreate = new User();
+    userToCreate.email = new Email(email);
+    userToCreate.firstName = new Name(firstName);
+    userToCreate.lastName = new Name(lastName);
+    userToCreate.password = new Password(password);
+
+    return userToCreate;
+  }
+}

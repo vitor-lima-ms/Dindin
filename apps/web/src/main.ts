@@ -1,10 +1,10 @@
 import 'vuetify/styles';
 import 'unfonts.css';
-import App from './App.vue';
+import App from './infra/shared/ui/App.vue';
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import { pt } from 'vuetify/locale';
-import router from './shared/router/index.ts';
+import router from './infra/shared/ui/router/index.ts';
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg';
 import { createRulesPlugin, createVuetify } from 'vuetify';
 import * as components from 'vuetify/components';
