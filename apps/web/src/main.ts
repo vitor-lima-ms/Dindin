@@ -1,5 +1,6 @@
-import 'vuetify/styles';
+import 'reflect-metadata';
 import 'unfonts.css';
+import 'vuetify/styles';
 import App from './infra/shared/ui/App.vue';
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';

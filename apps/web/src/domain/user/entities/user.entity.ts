@@ -64,7 +64,7 @@ export default class User {
 
   private constructor() {}
 
-  static createUser(
+  static toCreate(
     email: string,
     firstName: string,
     lastName: string,
@@ -77,5 +77,24 @@ export default class User {
     userToCreate.password = new Password(password);
 
     return userToCreate;
+  }
+
+  static toSetAsCurrent(
+    id: string,
+    email: string,
+    firstName: string,
+    lastName: string,
+    createdAt: string,
+    updatedAt: string,
+  ): User {
+    const userToSetAsCurrent = new User();
+    userToSetAsCurrent.id = new Id(id);
+    userToSetAsCurrent.email = new Email(email);
+    userToSetAsCurrent.firstName = new Name(firstName);
+    userToSetAsCurrent.lastName = new Name(lastName);
+    userToSetAsCurrent.createdAt = new Date(createdAt);
+    userToSetAsCurrent.updatedAt = new Date(updatedAt);
+
+    return userToSetAsCurrent;
   }
 }
