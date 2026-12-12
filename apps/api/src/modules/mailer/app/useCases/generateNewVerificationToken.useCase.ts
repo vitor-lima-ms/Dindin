@@ -1,21 +1,10 @@
 import EmailVerification from '../../domain/entities/emailVerification.entity.js';
 import { Inject } from '@nestjs/common';
+import User from '../../../user/domain/entities/user.entity.js';
 import {
   IMailerRepositoryPort,
   MAILER_REPOSITORY,
 } from '../ports/mailer.repository.port.js';
-
-export class GenerateNewEmailVerificationTokenInputDTO {
-  constructor(public readonly userId: string) {}
-}
-class GenerateNewEmailVerificationTokenOutputDTO {
-  constructor(
-    public readonly createdAt: Date,
-    public readonly userId: string,
-    public readonly verifiedAt: Date | null,
-    public readonly verificationToken: string,
-  ) {}
-}
 
 export class GenerateNewEmailVerificationTokenUC {
   constructor(
@@ -23,19 +12,14 @@ export class GenerateNewEmailVerificationTokenUC {
     private readonly mailerRepository: IMailerRepositoryPort,
   ) {}
 
-  public async execute(
-    dto: GenerateNewEmailVerificationTokenInputDTO,
-  ): Promise<GenerateNewEmailVerificationTokenOutputDTO> {
-    const emailVerificationFromRepo =
+  public async execute(user: User): Promise<EmailVerification> {
+    const emailVerification =
       await this.mailerRepository.generateNewVerificationToken(
-        new EmailVerification(dto.userId),
+        EmailVerification.toGenerateNewEmailVerificationToken(
+          user.getId().getValue(),
+        ),
       );
 
-    return new GenerateNewEmailVerificationTokenOutputDTO(
-      emailVerificationFromRepo.getCreatedAt(),
-      emailVerificationFromRepo.getUserId().getValue(),
-      emailVerificationFromRepo.getVerifiedAt(),
-      emailVerificationFromRepo.getVerificationToken().getValue(),
-    );
+    return emailVerification;
   }
 }

@@ -17,8 +17,7 @@ export default class PGMainTypeOrmMailerRepository implements IMailerRepositoryP
       const qb = this.pgMainTypeOrmProvider
         .getDataSource()
         .createQueryBuilder();
-      qb.select('id');
-      qb.addSelect('user_id', 'userId');
+      qb.select('user_id', 'userId');
       qb.addSelect('verification_token', 'verificationToken');
       qb.addSelect('created_at', 'createdAt');
       qb.addSelect('verified_at', 'verifiedAt');
@@ -29,9 +28,8 @@ export default class PGMainTypeOrmMailerRepository implements IMailerRepositoryP
       const raw = await qb.getRawOne();
       if (!raw) throw new UserNotFoundError();
 
-      return new EmailVerification(
+      return EmailVerification.fromFindByUserId(
         raw.userId,
-        raw.id,
         raw.verificationToken,
         raw.createdAt,
         raw.verifiedAt,
@@ -68,9 +66,8 @@ export default class PGMainTypeOrmMailerRepository implements IMailerRepositoryP
           );
           const raw = (await qb.execute()).raw[0];
 
-          return new EmailVerification(
+          return EmailVerification.fromGenerateNewEmailVerificationToken(
             raw.user_id,
-            raw.id,
             raw.verification_token,
             raw.created_at,
             raw.verified_at,

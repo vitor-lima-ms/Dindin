@@ -1,60 +1,164 @@
-import Id from '../valueObjects/id.vo.js';
+import AccessingUndefinedPropertyError from '../../../../shared/errors/accessingUndefineProperty.error.js';
+import User from '../../../user/domain/entities/user.entity.js';
 import UserId from '../valueObjects/userId.vo.js';
 import VerificationToken from '../valueObjects/verificationToken.vo.js';
 
 export default class EmailVerification {
-  private readonly id: Id;
-  public getId(): Id {
-    return this.id;
-  }
-
-  private readonly userId: UserId;
+  private userId: UserId;
   public getUserId(): UserId {
+    if (!this.userId) throw new AccessingUndefinedPropertyError();
+
     return this.userId;
   }
 
-  private readonly verificationToken: VerificationToken;
+  private verificationToken: VerificationToken;
   public getVerificationToken(): VerificationToken {
+    if (!this.verificationToken) throw new AccessingUndefinedPropertyError();
+
     return this.verificationToken;
   }
+  public setVerificationToken(verificationToken: string): void {
+    this.verificationToken = new VerificationToken(verificationToken);
+  }
 
-  private readonly createdAt: Date;
+  private createdAt: Date;
   public getCreatedAt(): Date {
+    if (!this.createdAt) throw new AccessingUndefinedPropertyError();
+
     return this.createdAt;
   }
 
   private verifiedAt: Date | null;
   public getVerifiedAt(): Date | null {
+    if (this.verifiedAt === undefined)
+      throw new AccessingUndefinedPropertyError();
+
     return this.verifiedAt;
   }
   public setVerifiedAt(): void {
     this.verifiedAt = new Date();
   }
 
-  constructor(
+  private constructor() {}
+
+  public static fromFindByUserId(
     userId: string,
-    id?: string,
-    verificationToken?: string,
-    createdAt?: Date,
-    verifiedAt?: Date,
-  ) {
-    this.userId = new UserId(userId);
-    this.id = new Id(id);
-    this.verificationToken = new VerificationToken(verificationToken);
-    this.createdAt = createdAt || new Date();
-    this.verifiedAt = verifiedAt || null;
+    verificationToken: string,
+    createdAt: Date,
+    verifiedAt: Date | null,
+  ): EmailVerification {
+    const emailVerificationFromFindByUserId = new EmailVerification();
+    emailVerificationFromFindByUserId.userId = new UserId(userId);
+    emailVerificationFromFindByUserId.verificationToken = new VerificationToken(
+      verificationToken,
+    );
+    emailVerificationFromFindByUserId.createdAt = createdAt;
+    emailVerificationFromFindByUserId.verifiedAt = verifiedAt;
+
+    return emailVerificationFromFindByUserId;
+  }
+
+  public static fromGenerateNewEmailVerificationToken(
+    userId: string,
+    verificationToken: string,
+    createdAt: Date,
+    verifiedAt: Date | null,
+  ): EmailVerification {
+    const emailVerificationFromGenerateNewEmailVerificationToken =
+      new EmailVerification();
+    emailVerificationFromGenerateNewEmailVerificationToken.userId = new UserId(
+      userId,
+    );
+    emailVerificationFromGenerateNewEmailVerificationToken.verificationToken =
+      new VerificationToken(verificationToken);
+    emailVerificationFromGenerateNewEmailVerificationToken.createdAt =
+      createdAt;
+    emailVerificationFromGenerateNewEmailVerificationToken.verifiedAt =
+      verifiedAt;
+
+    return emailVerificationFromGenerateNewEmailVerificationToken;
+  }
+
+  public static toFindByUserId(userId: string): EmailVerification {
+    const emailVerificationToFindByUserId = new EmailVerification();
+    emailVerificationToFindByUserId.userId = new UserId(userId);
+
+    return emailVerificationToFindByUserId;
+  }
+
+  public static toGenerateNewEmailVerificationToken(
+    userId: string,
+  ): EmailVerification {
+    const emailVerificationToGenerateNewEmailVerificationToken =
+      new EmailVerification();
+    emailVerificationToGenerateNewEmailVerificationToken.createdAt = new Date();
+    emailVerificationToGenerateNewEmailVerificationToken.verificationToken =
+      new VerificationToken();
+    emailVerificationToGenerateNewEmailVerificationToken.userId = new UserId(
+      userId,
+    );
+
+    return emailVerificationToGenerateNewEmailVerificationToken;
+  }
+
+  public static toSendUserVerificationEmail(user: User): EmailVerification {
+    const emailVerificationToSendUserVerificationEmail =
+      new EmailVerification();
+    emailVerificationToSendUserVerificationEmail.userId = new UserId(
+      user.getId().getValue(),
+    );
+    emailVerificationToSendUserVerificationEmail.verificationToken =
+      new VerificationToken(
+        user.getEmailVerification().getVerificationToken().getValue(),
+      );
+
+    return emailVerificationToSendUserVerificationEmail;
+  }
+
+  public static toSetVerifiedAt(user: User): EmailVerification {
+    const emailVerificationToSetVerifiedAt = new EmailVerification();
+    emailVerificationToSetVerifiedAt.userId = new UserId(
+      user.getId().getValue(),
+    );
+    emailVerificationToSetVerifiedAt.verifiedAt = new Date();
+
+    return emailVerificationToSetVerifiedAt;
+  }
+
+  public static toUserCreate(verificationToken: string): EmailVerification {
+    const emailVerificationToUserCreate = new EmailVerification();
+    emailVerificationToUserCreate.verificationToken = new VerificationToken(
+      verificationToken,
+    );
+
+    return emailVerificationToUserCreate;
+  }
+
+  public static toVerifyUserEmail(
+    user: User,
+    verificationToken: string,
+  ): EmailVerification {
+    const emailVerificationToVerifyUserEmail = new EmailVerification();
+    emailVerificationToVerifyUserEmail.userId = new UserId(
+      user.getId().getValue(),
+    );
+    emailVerificationToVerifyUserEmail.verificationToken =
+      new VerificationToken(verificationToken);
+
+    return emailVerificationToVerifyUserEmail;
   }
 
   public canValidate(): boolean {
     const fifteenMinInMilisecs = 15 * 60 * 1000;
     const now = new Date().getTime();
 
-    return now - this.createdAt.getTime() <= fifteenMinInMilisecs;
+    return now - this.getCreatedAt().getTime() <= fifteenMinInMilisecs;
   }
 
   public equals(other: EmailVerification): boolean {
     return (
-      this.verificationToken.getValue() === other.verificationToken.getValue()
+      this.getVerificationToken().getValue()
+      === other.getVerificationToken().getValue()
     );
   }
 }

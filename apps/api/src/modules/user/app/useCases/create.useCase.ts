@@ -50,33 +50,29 @@ export class CreateUserUC {
   ) {}
 
   public async execute(dto: CreateUserInputDTO): Promise<CreateUserOutputDTO> {
-    const userEntity = new User(
+    const userToCreate = User.toCreate(
       dto.email,
       dto.firstName,
       dto.lastName,
       dto.password,
     );
 
-    await this.userRepository.assertsUniqueEmail(userEntity);
+    await this.userRepository.assertsUniqueEmail(userToCreate);
 
-    const createdUser = await this.userRepository.create(userEntity);
+    const createdUser = await this.userRepository.create(userToCreate);
 
     await this.mailerService.sendEmailConfirmationMail(
-      new EmailVerification(
-        createdUser.id,
-        undefined,
-        createdUser.verificationToken,
-      ),
-      userEntity,
+      EmailVerification.toSendUserVerificationEmail(createdUser),
+      userToCreate,
     );
 
     return new CreateUserOutputDTO(
-      createdUser.createdAt,
-      createdUser.email,
-      createdUser.firstName,
-      createdUser.id,
-      createdUser.lastName,
-      createdUser.updatedAt,
+      createdUser.getCreatedAt(),
+      createdUser.getEmail().getValue(),
+      createdUser.getFirstName().getValue(),
+      createdUser.getId().getValue(),
+      createdUser.getLastName().getValue(),
+      createdUser.getUpdatedAt(),
     );
   }
 }

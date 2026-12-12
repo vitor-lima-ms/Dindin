@@ -1,16 +1,10 @@
 import EmailVerification from '../../domain/entities/emailVerification.entity.js';
 import { Inject } from '@nestjs/common';
+import User from '../../../user/domain/entities/user.entity.js';
 import {
   IMailerRepositoryPort,
   MAILER_REPOSITORY,
 } from '../ports/mailer.repository.port.js';
-
-export class SetEmailVerificationVerifiedAtInputDTO {
-  constructor(
-    public readonly userId: string,
-    public readonly verifiedAt: Date,
-  ) {}
-}
 
 export class SetEmailVerificationVerifiedAtUC {
   constructor(
@@ -18,17 +12,9 @@ export class SetEmailVerificationVerifiedAtUC {
     private readonly mailerRepository: IMailerRepositoryPort,
   ) {}
 
-  public async execute(
-    dto: SetEmailVerificationVerifiedAtInputDTO,
-  ): Promise<void> {
+  public async execute(user: User): Promise<void> {
     await this.mailerRepository.setVerifiedAt(
-      new EmailVerification(
-        dto.userId,
-        undefined,
-        undefined,
-        undefined,
-        dto.verifiedAt,
-      ),
+      EmailVerification.toSetVerifiedAt(user),
     );
   }
 }

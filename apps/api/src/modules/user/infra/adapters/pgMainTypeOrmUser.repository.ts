@@ -1,17 +1,13 @@
 import { ConfigService } from '@nestjs/config';
 import EmailAlreadyTakenError from '../../app/errors/emailAlreadyTaken.error.js';
-import Id from '../../domain/valueObjects/id.vo.js';
 import { Injectable } from '@nestjs/common';
 import InternalError from '../../../../shared/errors/internal.error.js';
+import { IUserRepositoryPort } from '../../app/ports/user.repository.port.js';
 import PGMainTypeOrmProvider from '../../../database/typeorm/postgres/main/pgMainTypeOrm.provider.js';
 import { QueryFailedError } from 'typeorm';
 import User from '../../domain/entities/user.entity.js';
 import UserAlreadyHasVerificationTokenError from '../../app/errors/userAlreadyHasVerificationToken.error.js';
 import UserNotFoundError from '../../app/errors/userNotFound.error.js';
-import {
-  CreateUserReturnType,
-  IUserRepositoryPort,
-} from '../../app/ports/user.repository.port.js';
 
 @Injectable()
 export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort {
@@ -45,7 +41,7 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
     }
   }
 
-  public async create(user: User): Promise<CreateUserReturnType> {
+  public async create(user: User): Promise<User> {
     try {
       return await this.pgMainTypeOrmProvider
         .getDataSource()
@@ -61,7 +57,7 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
               .crypt(Number(this.configService.get<string>('SALT_ROUNDS'))!), // Podemos utilizar '!' pois, na inicialização do projeto, há uma verificação das variáveis de ambiente obrigatórias, dentre as quais 'SALT_ROUNDS' está presente
           });
           userQb.returning(
-            'id, email, first_name, last_name, password_hash, created_at, updated_at, deleted_at',
+            'id, email, first_name, last_name, created_at, updated_at',
           );
           const rawUser = (await userQb.execute()).raw[0];
 
@@ -72,7 +68,7 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
           const rawEmailVerification = (await emailVerificationQb.execute())
             .raw[0];
 
-          return new CreateUserReturnType(
+          return User.fromCreate(
             rawUser.created_at,
             rawUser.email,
             rawUser.first_name,
@@ -106,7 +102,7 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
     }
   }
 
-  public async findById(id: Id): Promise<User> {
+  public async findById(user: User): Promise<User> {
     try {
       const qb = this.pgMainTypeOrmProvider
         .getDataSource()
@@ -114,18 +110,18 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
       qb.select(['id', 'email']);
       qb.addSelect('first_name', 'firstName');
       qb.addSelect('last_name', 'lastName');
-      qb.addSelect('password_hash', 'password');
+      qb.addSelect('password_hash', 'passwordHash');
       qb.from('users', 'u');
-      qb.where('id = :id', { id: id.getValue() });
+      qb.where('id = :id', { id: user.getId().getValue() });
       const raw = await qb.getRawOne();
       if (!raw) throw new UserNotFoundError();
 
-      return new User(
+      return User.fromFindById(
+        raw.id,
         raw.email,
         raw.firstName,
         raw.lastName,
-        raw.password,
-        raw.id,
+        raw.passwordHash,
       );
     } catch (error) {
       if (error instanceof UserNotFoundError) throw error;

@@ -1,19 +1,14 @@
 import DeadlineForVerifyEmailExpiredError from '../errors/deadlineForVerifyEmailExpired.error.js';
 import EmailVerification from '../../../mailer/domain/entities/emailVerification.entity.js';
-import Id from '../../domain/valueObjects/id.vo.js';
+import { FindEmailVerificationByUserIdUC } from '../../../mailer/app/useCases/findByUserId.useCase.js';
+import { GenerateNewEmailVerificationTokenUC } from '../../../mailer/app/useCases/generateNewVerificationToken.useCase.js';
 import { Inject } from '@nestjs/common';
 import { IsUUID } from 'class-validator';
+import { SetEmailVerificationVerifiedAtUC } from '../../../mailer/app/useCases/setVerifiedAt.useCase.js';
 import SuccessMessageOutputDTO from '../../../../shared/dtos/successMessageOutput.dto.js';
+import User from '../../domain/entities/user.entity.js';
 import UserAlreadyVerifiedEmailError from '../errors/userAlreadyVerifiedEmail.error.js';
 import VerificationTokenDiffersError from '../errors/verificationTokenDiffers.error.js';
-import {
-  FindEmailVerificationByUserIdInputDTO,
-  FindEmailVerificationByUserIdUC,
-} from '../../../mailer/app/useCases/findByUserId.useCase.js';
-import {
-  GenerateNewEmailVerificationTokenInputDTO,
-  GenerateNewEmailVerificationTokenUC,
-} from '../../../mailer/app/useCases/generateNewVerificationToken.useCase.js';
 import {
   IMailerServicePort,
   MAILER_SERVICE,
@@ -22,10 +17,6 @@ import {
   IUserRepositoryPort,
   USER_REPOSITORY,
 } from '../ports/user.repository.port.js';
-import {
-  SetEmailVerificationVerifiedAtInputDTO,
-  SetEmailVerificationVerifiedAtUC,
-} from '../../../mailer/app/useCases/setVerifiedAt.useCase.js';
 
 export class VerifyUserEmailInputDTO {
   @IsUUID(7)
@@ -49,55 +40,31 @@ export class VerifyUserEmailUC {
   public async execute(
     dto: VerifyUserEmailInputDTO,
   ): Promise<SuccessMessageOutputDTO> {
-    const userFromRepo = await this.userRepository.findById(new Id(dto.userId));
-    const emailVerificationFromUC =
-      await this.findEmailVerificationByUserIdUC.execute(
-        new FindEmailVerificationByUserIdInputDTO(
-          userFromRepo.getId().getValue(),
-        ),
-      );
-    const emailVerificationEntityFromUC = new EmailVerification(
-      emailVerificationFromUC.userId,
-      undefined,
-      emailVerificationFromUC.verificationToken,
-      emailVerificationFromUC.createdAt,
-      emailVerificationFromUC.verifiedAt ?? undefined,
+    const userFromRepo = await this.userRepository.findById(
+      User.toFindById(dto.userId),
     );
-    const emailVerificationEntityFromDTO = new EmailVerification(
-      userFromRepo.getId().getValue(),
-      undefined,
+    const emailVerificationFromUC =
+      await this.findEmailVerificationByUserIdUC.execute(userFromRepo);
+    const emailVerificationFromDTO = EmailVerification.toVerifyUserEmail(
+      userFromRepo,
       dto.verificationToken,
     );
 
-    if (emailVerificationEntityFromUC.getVerifiedAt())
+    if (emailVerificationFromUC.getVerifiedAt())
       throw new UserAlreadyVerifiedEmailError();
-    if (!emailVerificationEntityFromUC.equals(emailVerificationEntityFromDTO))
+    if (!emailVerificationFromUC.equals(emailVerificationFromDTO))
       throw new VerificationTokenDiffersError();
-    if (!emailVerificationEntityFromUC.canValidate()) {
+    if (!emailVerificationFromUC.canValidate()) {
       const newEmailVerificationFromUC =
-        await this.generateNewEmailVerificationTokenUC.execute(
-          new GenerateNewEmailVerificationTokenInputDTO(
-            emailVerificationEntityFromDTO.getUserId().getValue(),
-          ),
-        );
+        await this.generateNewEmailVerificationTokenUC.execute(userFromRepo);
       await this.mailerService.sendEmailConfirmationMail(
-        new EmailVerification(
-          newEmailVerificationFromUC.userId,
-          undefined,
-          newEmailVerificationFromUC.verificationToken,
-        ),
+        newEmailVerificationFromUC,
         userFromRepo,
       );
       throw new DeadlineForVerifyEmailExpiredError();
     }
-    emailVerificationEntityFromDTO.setVerifiedAt();
 
-    await this.setEmailVerificationVerifiedAtUC.execute(
-      new SetEmailVerificationVerifiedAtInputDTO(
-        emailVerificationEntityFromDTO.getUserId().getValue(),
-        emailVerificationEntityFromDTO.getVerifiedAt()!, // setVerifiedAt() garante que getVerifiedAt() não é null
-      ),
-    );
+    await this.setEmailVerificationVerifiedAtUC.execute(userFromRepo);
 
     return new SuccessMessageOutputDTO('E-mail verificado com sucesso');
   }

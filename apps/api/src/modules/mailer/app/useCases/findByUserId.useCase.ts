@@ -1,21 +1,10 @@
 import EmailVerification from '../../domain/entities/emailVerification.entity.js';
 import { Inject } from '@nestjs/common';
+import User from '../../../user/domain/entities/user.entity.js';
 import {
   IMailerRepositoryPort,
   MAILER_REPOSITORY,
 } from '../ports/mailer.repository.port.js';
-
-export class FindEmailVerificationByUserIdInputDTO {
-  constructor(public readonly userId: string) {}
-}
-class FindEmailVerificationByUserIdOutputDTO {
-  constructor(
-    public readonly createdAt: Date,
-    public readonly userId: string,
-    public readonly verifiedAt: Date | null,
-    public readonly verificationToken: string,
-  ) {}
-}
 
 export class FindEmailVerificationByUserIdUC {
   constructor(
@@ -23,18 +12,11 @@ export class FindEmailVerificationByUserIdUC {
     private readonly mailerRepository: IMailerRepositoryPort,
   ) {}
 
-  public async execute(
-    dto: FindEmailVerificationByUserIdInputDTO,
-  ): Promise<FindEmailVerificationByUserIdOutputDTO> {
+  public async execute(user: User): Promise<EmailVerification> {
     const emailVerificationFromRepo = await this.mailerRepository.findByUserId(
-      new EmailVerification(dto.userId),
+      EmailVerification.toFindByUserId(user.getId().getValue()),
     );
 
-    return new FindEmailVerificationByUserIdOutputDTO(
-      emailVerificationFromRepo.getCreatedAt(),
-      emailVerificationFromRepo.getUserId().getValue(),
-      emailVerificationFromRepo.getVerifiedAt(),
-      emailVerificationFromRepo.getVerificationToken().getValue(),
-    );
+    return emailVerificationFromRepo;
   }
 }

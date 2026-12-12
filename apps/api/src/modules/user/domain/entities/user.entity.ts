@@ -1,16 +1,22 @@
+import AccessingUndefinedPropertyError from '../../../../shared/errors/accessingUndefineProperty.error.js';
 import Email from '../valueObjects/email.vo.js';
+import EmailVerification from '../../../mailer/domain/entities/emailVerification.entity.js';
 import Id from '../valueObjects/id.vo.js';
 import Name from '../valueObjects/name.vo.js';
 import Password from '../valueObjects/password.vo.js';
 
 export default class User {
-  private readonly id: Id;
+  private id: Id;
   public getId(): Id {
+    if (!this.id) throw new AccessingUndefinedPropertyError();
+
     return this.id;
   }
 
   private email: Email;
   public getEmail(): Email {
+    if (!this.email) throw new AccessingUndefinedPropertyError();
+
     return this.email;
   }
   public setEmail(email: string): void {
@@ -20,6 +26,8 @@ export default class User {
 
   private firstName: Name;
   public getFirstName(): Name {
+    if (!this.firstName) throw new AccessingUndefinedPropertyError();
+
     return this.firstName;
   }
   public setFirstName(firstName: string): void {
@@ -28,6 +36,8 @@ export default class User {
 
   private lastName: Name;
   public getLastName(): Name {
+    if (!this.lastName) throw new AccessingUndefinedPropertyError();
+
     return this.lastName;
   }
   public setLastName(lastName: string): void {
@@ -36,49 +46,100 @@ export default class User {
 
   private password: Password;
   public getPassword(): Password {
+    if (!this.password) throw new AccessingUndefinedPropertyError();
+
     return this.password;
   }
   public setPassword(password: string): void {
     this.password = new Password(password);
   }
 
-  private readonly createdAt: Date;
+  private createdAt: Date;
   public getCreatedAt(): Date {
+    if (!this.createdAt) throw new AccessingUndefinedPropertyError();
+
     return this.createdAt;
   }
 
   private updatedAt: Date;
   public getUpdatedAt(): Date {
+    if (!this.updatedAt) throw new AccessingUndefinedPropertyError();
+
     return this.updatedAt;
   }
 
   private deletedAt: Date | null;
-  public getDeletedAt(): Date | null {
-    return this.deletedAt;
-  }
   public setDeleteAt(): void {
     this.deletedAt = new Date();
   }
 
-  constructor(
+  private emailVerification: EmailVerification;
+  public getEmailVerification(): EmailVerification {
+    if (!this.emailVerification) throw new AccessingUndefinedPropertyError();
+
+    return this.emailVerification;
+  }
+
+  private constructor() {}
+
+  public static fromCreate(
+    createdAt: Date,
+    email: string,
+    firstName: string,
+    id: string,
+    lastName: string,
+    updatedAt: Date,
+    verificationToken: string,
+  ): User {
+    const userFromCreate = new User();
+    userFromCreate.createdAt = createdAt;
+    userFromCreate.email = new Email(email);
+    userFromCreate.firstName = new Name(firstName);
+    userFromCreate.id = new Id(id);
+    userFromCreate.lastName = new Name(lastName);
+    userFromCreate.updatedAt = updatedAt;
+    userFromCreate.emailVerification =
+      EmailVerification.toUserCreate(verificationToken);
+
+    return userFromCreate;
+  }
+
+  public static fromFindById(
+    id: string,
+    email: string,
+    firstName: string,
+    lastName: string,
+    passwordHash: string,
+  ): User {
+    const userFromFindById = new User();
+    userFromFindById.id = new Id(id);
+    userFromFindById.email = new Email(email);
+    userFromFindById.firstName = new Name(firstName);
+    userFromFindById.lastName = new Name(lastName);
+    userFromFindById.password = new Password(passwordHash);
+
+    return userFromFindById;
+  }
+
+  public static toCreate(
     email: string,
     firstName: string,
     lastName: string,
     password: string,
-    id?: string,
-    createdAt?: Date,
-    updatedAt?: Date,
-    deletedAt?: Date,
-  ) {
-    this.email = new Email(email);
-    this.firstName = new Name(firstName);
-    this.lastName = new Name(lastName);
-    this.password = new Password(password);
-    this.id = new Id(id);
+  ): User {
+    const userToCreate = new User();
+    userToCreate.email = new Email(email);
+    userToCreate.firstName = new Name(firstName);
+    userToCreate.lastName = new Name(lastName);
+    userToCreate.password = new Password(password);
 
-    const now = new Date();
-    this.createdAt = createdAt || now;
-    this.updatedAt = updatedAt || now;
-    this.deletedAt = deletedAt || null;
+    return userToCreate;
+  }
+
+  public static toFindById(id: string): User {
+    const userToFindById = new User();
+    userToFindById.id = new Id(id);
+
+    return userToFindById;
   }
 }
