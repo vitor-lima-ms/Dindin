@@ -1,19 +1,5 @@
-export class CreateUserInputClass {
-  constructor(
-    public readonly email: string,
-    public readonly firstName: string,
-    public readonly lastName: string,
-    public readonly password: string,
-  ) {}
-}
-export interface ICreateUserOutput {
-  readonly email: string;
-  readonly firstName: string;
-  readonly id: string;
-  readonly lastName: string;
-  readonly updatedAt: Date;
-}
+import User from "@/domain/user/entities/user.entity";
 
 export interface IUserServicePort {
-  createUser(input: CreateUserInputClass): Promise<ICreateUserOutput>;
+  createUser(input: User): Promise<User>;
 }

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import UnauthorizedError from '../../errors/unauthorized.error';
+import UnauthorizedError from '../errors/unauthorized.error';
 
 const axiosService = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
@@ -14,6 +14,8 @@ axiosService.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) throw new UnauthorizedError();
+    
+    throw error;
   },
 );
 

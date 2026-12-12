@@ -64,6 +64,25 @@ export default class User {
 
   private constructor() {}
 
+  static fromApiAfterCreate(
+    createdAt: string,
+    email: string,
+    firstName: string,
+    id: string,
+    lastName: string,
+    updatedAt: string,
+  ): User {
+    const userFromApiAfterCreate = new User();
+    userFromApiAfterCreate.createdAt = new Date(createdAt);
+    userFromApiAfterCreate.email = new Email(email);
+    userFromApiAfterCreate.firstName = new Name(firstName);
+    userFromApiAfterCreate.id = new Id(id);
+    userFromApiAfterCreate.lastName = new Name(lastName);
+    userFromApiAfterCreate.updatedAt = new Date(updatedAt);
+
+    return userFromApiAfterCreate;
+  }
+
   static toCreate(
     email: string,
     firstName: string,
