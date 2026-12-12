@@ -13,6 +13,7 @@ async function bootstrap() {
       json: true,
     }),
   });
+  app.enableCors({ origin: process.env['CORS_ORIGIN'] });
   app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
   await app.listen(Number(process.env['PORT']));
 }

@@ -8,6 +8,7 @@ const REQUIRED_ENVS = [
   'DB_USER',
   'DB_PASS',
   'DB_DATABASE',
+  'CORS_ORIGIN',
   'SALT_ROUNDS',
   'RESEND_API_KEY',
   'FROM_MAIL',
