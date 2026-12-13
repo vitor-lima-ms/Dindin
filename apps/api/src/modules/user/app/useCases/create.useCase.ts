@@ -1,3 +1,4 @@
+import EmailAlreadyTakenError from '../errors/emailAlreadyTaken.error.js';
 import EmailVerification from '../../../mailer/domain/entities/emailVerification.entity.js';
 import { Inject } from '@nestjs/common';
 import { Transform } from 'class-transformer';
@@ -56,9 +57,8 @@ export class CreateUserUC {
       dto.lastName,
       dto.password,
     );
-
-    await this.userRepository.assertsUniqueEmail(userToCreate);
-
+    const existingUser = await this.userRepository.findByEmail(userToCreate);
+    if (existingUser) throw new EmailAlreadyTakenError();
     const createdUser = await this.userRepository.create(userToCreate);
 
     await this.mailerService.sendEmailConfirmationMail(

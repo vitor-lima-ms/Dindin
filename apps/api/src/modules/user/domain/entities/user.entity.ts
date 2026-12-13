@@ -121,6 +121,21 @@ export default class User {
     return userFromFindById;
   }
 
+  public static fromFindByEmail(
+    id: string,
+    email: string,
+    firstName: string,
+    lastName: string,
+  ): User {
+    const userFromFindByEmail = new User();
+    userFromFindByEmail.id = new Id(id);
+    userFromFindByEmail.email = new Email(email);
+    userFromFindByEmail.firstName = new Name(firstName);
+    userFromFindByEmail.lastName = new Name(lastName);
+
+    return userFromFindByEmail;
+  }
+
   public static toCreate(
     email: string,
     firstName: string,

@@ -16,31 +16,6 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
     private readonly pgMainTypeOrmProvider: PGMainTypeOrmProvider,
   ) {}
 
-  public async assertsUniqueEmail(user: User): Promise<null> {
-    try {
-      const qb = this.pgMainTypeOrmProvider
-        .getDataSource()
-        .createQueryBuilder();
-      qb.select('id');
-      qb.from('users', 'u');
-      qb.where('lower(email) = lower(:email)', {
-        email: user.getEmail().getValue(),
-      });
-      qb.andWhere('deleted_at is NULL');
-      const raw = await qb.getRawOne();
-      if (!raw) return null;
-
-      throw new EmailAlreadyTakenError();
-    } catch (error) {
-      if (error instanceof EmailAlreadyTakenError) throw error;
-
-      if (error instanceof QueryFailedError)
-        throw new InternalError(error.driverError);
-
-      throw new InternalError(error);
-    }
-  }
-
   public async create(user: User): Promise<User> {
     try {
       return await this.pgMainTypeOrmProvider
@@ -97,6 +72,36 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
 
         throw new InternalError(error.driverError);
       }
+
+      throw new InternalError(error);
+    }
+  }
+
+  public async findByEmail(user: User): Promise<User | null> {
+    try {
+      const qb = this.pgMainTypeOrmProvider
+        .getDataSource()
+        .createQueryBuilder();
+      qb.select(['id', 'email']);
+      qb.addSelect('first_name', 'firstName');
+      qb.addSelect('last_name', 'lastName');
+      qb.from('users', 'u');
+      qb.where('lower(email) = lower(:email)', {
+        email: user.getEmail().getValue(),
+      });
+      qb.andWhere('deleted_at is NULL');
+      const raw = await qb.getRawOne();
+      if (!raw) return null;
+
+      return User.fromFindByEmail(
+        raw.id,
+        raw.email,
+        raw.firstName,
+        raw.lastName,
+      );
+    } catch (error) {
+      if (error instanceof QueryFailedError)
+        throw new InternalError(error.driverError);
 
       throw new InternalError(error);
     }

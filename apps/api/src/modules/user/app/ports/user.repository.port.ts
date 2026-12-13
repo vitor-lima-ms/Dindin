@@ -1,8 +1,8 @@
 import User from '../../domain/entities/user.entity.js';
 
 export interface IUserRepositoryPort {
-  assertsUniqueEmail(user: User): Promise<null>;
   create(user: User): Promise<User>;
+  findByEmail(user: User): Promise<User | null>;
   findById(user: User): Promise<User>;
 }
 
