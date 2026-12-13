@@ -4,4 +4,8 @@
   <router-view />
 </template>
 
-<style scoped></style>
+<style>
+:root {
+  --v-font-body: 'Poppins', sans-serif;
+}
+</style>

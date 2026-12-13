@@ -11,7 +11,7 @@ export default defineConfig({
       fontsource: {
         families: [
           {
-            name: 'Roboto',
+            name: 'Poppins',
             styles: ['italic', 'normal'],
             weights: [100, 300, 400, 500, 700, 900],
           },

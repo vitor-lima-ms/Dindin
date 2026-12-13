@@ -48,7 +48,7 @@ export default defineComponent({
         <v-col>
           <v-row class="align-center d-inline-flex">
             <v-col
-              ><v-img aspect-ratio="1/1" src="logo.png" :width="50"
+              ><v-img aspect-ratio="1/1" src="logo.png" :width="60"
             /></v-col>
             <v-col
               ><v-btn
