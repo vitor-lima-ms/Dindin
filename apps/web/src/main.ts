@@ -22,7 +22,7 @@ const vuetify = createVuetify({
   icons: { aliases, defaultSet: 'mdi', sets: { mdi } },
   locale: { locale: 'pt', messages: { pt } },
   theme: {
-    defaultTheme: localStorage.getItem('theme') ?? 'light',
+    defaultTheme: localStorage.getItem('theme') === 'dark' ? 'dark' : 'light',
     themes: {
       dark: {
         colors: { primary: '#a2e122', secondary: '#1e3b6f' },
@@ -33,6 +33,7 @@ const vuetify = createVuetify({
         dark: false,
       },
     },
+    transition: true,
   },
 });
 app.use(vuetify);
