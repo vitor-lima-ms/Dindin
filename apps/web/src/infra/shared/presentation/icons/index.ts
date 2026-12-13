@@ -1,3 +1,17 @@
-import { mdiMoonWaningCrescent, mdiWhiteBalanceSunny } from '@mdi/js';
+import {
+  mdiArrowDown,
+  mdiArrowLeft,
+  mdiArrowRight,
+  mdiArrowUp,
+  mdiMoonWaningCrescent,
+  mdiWhiteBalanceSunny,
+} from '@mdi/js';
 
-export default { mdiMoonWaningCrescent, mdiWhiteBalanceSunny };
+export default {
+  mdiArrowDown,
+  mdiArrowLeft,
+  mdiArrowRight,
+  mdiArrowUp,
+  mdiMoonWaningCrescent,
+  mdiWhiteBalanceSunny,
+};

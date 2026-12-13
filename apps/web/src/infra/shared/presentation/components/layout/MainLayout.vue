@@ -7,8 +7,25 @@ export default defineComponent({
     icons() {
       return icons;
     },
+    toggleMenuIcon() {
+      if (this.$vuetify.display.mobile) {
+        if (this.open) return icons.mdiArrowDown;
+        return icons.mdiArrowUp;
+      }
+      if (this.open) return icons.mdiArrowLeft;
+      return icons.mdiArrowRight;
+    },
+  },
+  created() {
+    this.open = !this.$vuetify.display.mobile;
+  },
+  data() {
+    return { open: false };
   },
   methods: {
+    toggleMenu() {
+      this.open = !this.open;
+    },
     async toggleTheme() {
       await this.$vuetify.theme.toggle();
       try {
@@ -26,18 +43,42 @@ export default defineComponent({
 
 <template>
   <v-layout>
-    <v-app-bar title="Dindin">
-      <v-btn
-        aria-label="Alternar tema"
-        @click="toggleTheme"
-        :icon="
-          $vuetify.theme.current.dark ?
-            icons.mdiMoonWaningCrescent
-          : icons.mdiWhiteBalanceSunny
-        "
-      />
+    <v-app-bar class="h-auto">
+      <v-row class="align-center px-2" size="2">
+        <v-col>
+          <v-row class="align-center d-inline-flex">
+            <v-col
+              ><v-img aspect-ratio="1/1" src="logo.png" :width="50"
+            /></v-col>
+            <v-col
+              ><v-btn
+                :aria-label="
+                  open ? 'Fechar menu de navegação' : 'Abrir menu de navegação'
+                "
+                @click="toggleMenu"
+                :icon="toggleMenuIcon"
+            /></v-col>
+          </v-row>
+        </v-col>
+        <v-col class="justify-end">
+          <v-row class="justify-end">
+            <v-btn
+              aria-label="Alternar tema"
+              @click="toggleTheme"
+              :icon="
+                $vuetify.theme.current.dark ?
+                  icons.mdiWhiteBalanceSunny
+                : icons.mdiMoonWaningCrescent
+              "
+            />
+          </v-row>
+        </v-col>
+      </v-row>
     </v-app-bar>
-    <v-navigation-drawer>
+    <v-navigation-drawer
+      :location="$vuetify.display.mobile ? 'bottom' : undefined"
+      v-model="open"
+    >
       <v-list nav>
         <v-list-item title="Hello, World!" />
       </v-list>
