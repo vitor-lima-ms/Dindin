@@ -3,6 +3,7 @@ import {
   mdiArrowLeft,
   mdiArrowRight,
   mdiArrowUp,
+  mdiLogout,
   mdiMoonWaningCrescent,
   mdiWhiteBalanceSunny,
 } from '@mdi/js';
@@ -12,6 +13,7 @@ export default {
   mdiArrowLeft,
   mdiArrowRight,
   mdiArrowUp,
+  mdiLogout,
   mdiMoonWaningCrescent,
   mdiWhiteBalanceSunny,
 };

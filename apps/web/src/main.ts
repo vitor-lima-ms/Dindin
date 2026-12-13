@@ -25,11 +25,11 @@ const vuetify = createVuetify({
     defaultTheme: localStorage.getItem('theme') === 'dark' ? 'dark' : 'light',
     themes: {
       dark: {
-        colors: { primary: '#a2e122', secondary: '#1e3b6f' },
+        colors: { primary: '#2fbf5b', secondary: '#0e3b2c' },
         dark: true,
       },
       light: {
-        colors: { primary: '#1e3b6f', secondary: '#a2e122' },
+        colors: { primary: '#0e3b2c', secondary: '#2fbf5b' },
         dark: false,
       },
     },

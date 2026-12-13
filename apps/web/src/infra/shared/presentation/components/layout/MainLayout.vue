@@ -44,10 +44,10 @@ export default defineComponent({
 <template>
   <v-layout>
     <v-app-bar class="h-auto">
-      <v-row class="align-center px-2" size="2">
+      <v-row class="align-center px-2">
         <v-col>
-          <v-row class="align-center d-inline-flex">
-            <v-col
+          <v-row class="align-center">
+            <v-col class="d-flex flex-grow-0"
               ><v-img aspect-ratio="1/1" src="logo.png" :width="60"
             /></v-col>
             <v-col
@@ -56,21 +56,32 @@ export default defineComponent({
                   open ? 'Fechar menu de navegação' : 'Abrir menu de navegação'
                 "
                 @click="toggleMenu"
+                color="primary"
                 :icon="toggleMenuIcon"
             /></v-col>
           </v-row>
         </v-col>
-        <v-col class="justify-end">
-          <v-row class="justify-end">
-            <v-btn
-              aria-label="Alternar tema"
-              @click="toggleTheme"
-              :icon="
-                $vuetify.theme.current.dark ?
-                  icons.mdiWhiteBalanceSunny
-                : icons.mdiMoonWaningCrescent
-              "
-            />
+        <v-col>
+          <v-row class="align-center justify-end">
+            <v-col class="d-flex flex-grow-0">
+              <v-btn
+                aria-label="Sair"
+                color="primary"
+                :icon="icons.mdiLogout"
+              />
+            </v-col>
+            <v-col class="d-flex flex-grow-0">
+              <v-btn
+                aria-label="Alternar tema"
+                @click="toggleTheme"
+                color="primary"
+                :icon="
+                  $vuetify.theme.current.dark ?
+                    icons.mdiWhiteBalanceSunny
+                  : icons.mdiMoonWaningCrescent
+                "
+              />
+            </v-col>
           </v-row>
         </v-col>
       </v-row>
