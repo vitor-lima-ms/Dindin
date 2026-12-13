@@ -1,19 +1,18 @@
 <script lang="ts">
 import { container } from 'tsyringe';
 import { defineComponent } from 'vue';
-import ErrorFeedbackAtom from '@/infra/shared/presentation/components/atoms/ErrorFeedbackAtom.vue';
+import FeedbackAtom from '@/infra/shared/presentation/components/atoms/FeedbackAtom.vue';
 import InvalidEmailError from '@/domain/user/errors/invalidEmail.error';
 import InvalidNameError from '@/domain/user/errors/invalidName.error';
 import InvalidPasswordError from '@/domain/user/errors/invalidPassword.error';
 import mountServerErrorMessage from '@/infra/shared/errors/mountServerErrorMessage.util';
-import SuccessFeedbackAtom from '@/infra/shared/presentation/components/atoms/SuccessFeedbackAtom.vue';
 import {
   CreateUserDTO,
   CreateUserUC,
 } from '@/app/user/useCases/create.useCase';
 
 export default defineComponent({
-  components: { ErrorFeedbackAtom, SuccessFeedbackAtom },
+  components: { FeedbackAtom },
   data() {
     return {
       email: '',
@@ -94,14 +93,16 @@ export default defineComponent({
     <v-text-field label="Senha" required type="password" v-model="password" />
     <v-btn :loading="isLoading" type="submit">Enviar</v-btn>
   </v-form>
-  <error-feedback-atom
+  <feedback-atom
     :happened="error.happened"
     :message="error.message"
+    type="error"
     @update-happened="(payload) => (error.happened = payload.happened)"
   />
-  <success-feedback-atom
+  <feedback-atom
     :happened="success.happened"
     :message="success.message"
+    type="success"
     @update-happened="(payload) => (success.happened = payload.happened)"
   />
 </template>
