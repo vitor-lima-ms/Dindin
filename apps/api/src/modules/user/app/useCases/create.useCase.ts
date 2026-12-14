@@ -57,7 +57,9 @@ export class CreateUserUC {
       dto.lastName,
       dto.password,
     );
-    const existingUser = await this.userRepository.findByEmail(userToCreate);
+    const existingUser = await this.userRepository.findByEmail(
+      User.toFindByEmail(userToCreate.getEmail().getValue()),
+    );
     if (existingUser) throw new EmailAlreadyTakenError();
     const createdUser = await this.userRepository.create(userToCreate);
 

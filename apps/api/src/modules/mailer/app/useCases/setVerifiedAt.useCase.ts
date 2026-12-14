@@ -14,7 +14,7 @@ export class SetEmailVerificationVerifiedAtUC {
 
   public async execute(user: User): Promise<void> {
     await this.mailerRepository.setVerifiedAt(
-      EmailVerification.toSetVerifiedAt(user),
+      EmailVerification.toSetVerifiedAt(user.getId().getValue()),
     );
   }
 }

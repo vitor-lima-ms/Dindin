@@ -14,7 +14,7 @@ export default class Password {
     return bcrypt.hashSync(this.value, saltRounds);
   }
 
-  public compare(other: Password): boolean {
-    return bcrypt.compareSync(other.value, this.value);
+  public compare(other: string): boolean {
+    return bcrypt.compareSync(other, this.value);
   }
 }

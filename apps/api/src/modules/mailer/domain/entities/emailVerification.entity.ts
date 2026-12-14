@@ -86,6 +86,15 @@ export default class EmailVerification {
     return emailVerificationToFindByUserId;
   }
 
+  public static toFindUserVerifiedAt(
+    verifiedAt: Date | null,
+  ): EmailVerification {
+    const emailVerificationToFindUserVerifiedAt = new EmailVerification();
+    emailVerificationToFindUserVerifiedAt.verifiedAt = verifiedAt;
+
+    return emailVerificationToFindUserVerifiedAt;
+  }
+
   public static toGenerateNewEmailVerificationToken(
     userId: string,
   ): EmailVerification {
@@ -115,11 +124,9 @@ export default class EmailVerification {
     return emailVerificationToSendUserVerificationEmail;
   }
 
-  public static toSetVerifiedAt(user: User): EmailVerification {
+  public static toSetVerifiedAt(userId: string): EmailVerification {
     const emailVerificationToSetVerifiedAt = new EmailVerification();
-    emailVerificationToSetVerifiedAt.userId = new UserId(
-      user.getId().getValue(),
-    );
+    emailVerificationToSetVerifiedAt.userId = new UserId(userId);
     emailVerificationToSetVerifiedAt.verifiedAt = new Date();
 
     return emailVerificationToSetVerifiedAt;

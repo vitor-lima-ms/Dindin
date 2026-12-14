@@ -126,14 +126,24 @@ export default class User {
     email: string,
     firstName: string,
     lastName: string,
+    passwordHash: string,
   ): User {
     const userFromFindByEmail = new User();
     userFromFindByEmail.id = new Id(id);
     userFromFindByEmail.email = new Email(email);
     userFromFindByEmail.firstName = new Name(firstName);
     userFromFindByEmail.lastName = new Name(lastName);
+    userFromFindByEmail.password = new Password(passwordHash);
 
     return userFromFindByEmail;
+  }
+
+  public static fromFindVerifiedAt(verifiedAt: Date | null): User {
+    const userFromFindVerifiedAt = new User();
+    userFromFindVerifiedAt.emailVerification =
+      EmailVerification.toFindUserVerifiedAt(verifiedAt);
+
+    return userFromFindVerifiedAt;
   }
 
   public static toCreate(
@@ -151,10 +161,24 @@ export default class User {
     return userToCreate;
   }
 
+  public static toFindByEmail(email: string): User {
+    const userToFindByEmail = new User();
+    userToFindByEmail.email = new Email(email);
+
+    return userToFindByEmail;
+  }
+
   public static toFindById(id: string): User {
     const userToFindById = new User();
     userToFindById.id = new Id(id);
 
     return userToFindById;
+  }
+
+  public static toFindVerifiedAt(id: string): User {
+    const userToFindVerifiedAt = new User();
+    userToFindVerifiedAt.id = new Id(id);
+
+    return userToFindVerifiedAt;
   }
 }

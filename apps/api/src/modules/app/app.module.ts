@@ -1,4 +1,5 @@
 import AppController from './presentation/app.controller.js';
+import AuthModule from '../auth/auth.module.js';
 import { ConfigModule } from '@nestjs/config';
 import configuration from './infra/envConfig.js';
 import HttpLoggerMiddleware from './infra/httpLogger.middleware.js';
@@ -9,6 +10,7 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 @Module({
   controllers: [AppController],
   imports: [
+    AuthModule,
     ConfigModule.forRoot({ isGlobal: true, load: [configuration] }),
     PGMainTypeOrmModule,
     UserModule,

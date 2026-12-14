@@ -85,6 +85,7 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
       qb.select(['id', 'email']);
       qb.addSelect('first_name', 'firstName');
       qb.addSelect('last_name', 'lastName');
+      qb.addSelect('password_hash', 'passwordHash');
       qb.from('users', 'u');
       qb.where('lower(email) = lower(:email)', {
         email: user.getEmail().getValue(),
@@ -98,6 +99,7 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
         raw.email,
         raw.firstName,
         raw.lastName,
+        raw.passwordHash,
       );
     } catch (error) {
       if (error instanceof QueryFailedError)
@@ -118,6 +120,7 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
       qb.addSelect('password_hash', 'passwordHash');
       qb.from('users', 'u');
       qb.where('id = :id', { id: user.getId().getValue() });
+      qb.andWhere('deleted_at is NULL');
       const raw = await qb.getRawOne();
       if (!raw) throw new UserNotFoundError();
 
@@ -131,6 +134,27 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
     } catch (error) {
       if (error instanceof UserNotFoundError) throw error;
 
+      if (error instanceof QueryFailedError)
+        throw new InternalError(error.driverError);
+
+      throw new InternalError(error);
+    }
+  }
+
+  public async findVerifiedAt(user: User): Promise<User> {
+    try {
+      const qb = this.pgMainTypeOrmProvider
+        .getDataSource()
+        .createQueryBuilder();
+      qb.select('verified_at', 'verifiedAt');
+      qb.from('users', 'u');
+      qb.innerJoin('email_verification', 'ev', 'u.id = ev.user_id');
+      qb.where('ev.user_id = :userId', { userId: user.getId().getValue() });
+      qb.andWhere('u.deleted_at is NULL');
+      const raw = await qb.getRawOne();
+
+      return User.fromFindVerifiedAt(raw.verifiedAt);
+    } catch (error) {
       if (error instanceof QueryFailedError)
         throw new InternalError(error.driverError);
 
