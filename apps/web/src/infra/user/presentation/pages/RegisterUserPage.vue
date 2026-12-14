@@ -71,28 +71,55 @@ export default defineComponent({
 </script>
 
 <template>
-  <v-form @submit.prevent="submit">
-    <v-text-field
-      label="Nome"
-      placeholder="Pelo menos 2 letras"
-      required
-      v-model="firstName"
-    />
-    <v-text-field
-      label="Sobrenome"
-      placeholder="Pelo menos 2 letras"
-      required
-      v-model="lastName"
-    />
-    <v-text-field
-      label="E-mail"
-      placeholder="hello@world.com"
-      required
-      v-model="email"
-    />
-    <v-text-field label="Senha" required type="password" v-model="password" />
-    <v-btn :loading="isLoading" type="submit">Enviar</v-btn>
-  </v-form>
+  <v-container>
+    <v-row>
+      <v-col>
+        <v-btn
+          aria-label="Voltar para o login"
+          class="pa-0"
+          @click="$router.push('/login')"
+          variant="plain"
+          >Voltar para o login</v-btn
+        >
+      </v-col>
+    </v-row>
+    <v-row>
+      <v-col>
+        <v-form @submit.prevent="submit">
+          <v-text-field
+            label="Nome"
+            placeholder="Pelo menos 2 letras"
+            required
+            v-model="firstName"
+          />
+          <v-text-field
+            label="Sobrenome"
+            placeholder="Pelo menos 2 letras"
+            required
+            v-model="lastName"
+          />
+          <v-text-field
+            label="E-mail"
+            placeholder="hello@world.com"
+            required
+            v-model="email"
+          />
+          <v-text-field
+            label="Senha"
+            required
+            type="password"
+            v-model="password"
+          />
+          <v-btn
+            aria-label="Enviar formulário"
+            :loading="isLoading"
+            type="submit"
+            >Enviar</v-btn
+          >
+        </v-form>
+      </v-col>
+    </v-row>
+  </v-container>
   <feedback-atom
     :happened="error.happened"
     :message="error.message"
