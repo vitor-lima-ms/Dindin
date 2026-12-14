@@ -18,6 +18,10 @@ app.use(createPinia());
 app.use(router);
 const vuetify = createVuetify({
   components,
+  defaults: {
+    VBtn: { color: 'primary' },
+    VTextField: { color: 'primary', variant: 'underlined' },
+  },
   directives,
   icons: { aliases, defaultSet: 'mdi', sets: { mdi } },
   locale: { locale: 'pt', messages: { pt } },
