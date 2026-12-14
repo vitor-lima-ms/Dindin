@@ -56,7 +56,6 @@ export default defineComponent({
                   open ? 'Fechar menu de navegação' : 'Abrir menu de navegação'
                 "
                 @click="toggleMenu"
-                color="primary"
                 :icon="toggleMenuIcon"
             /></v-col>
           </v-row>
@@ -64,17 +63,12 @@ export default defineComponent({
         <v-col>
           <v-row class="align-center justify-end">
             <v-col class="d-flex flex-grow-0">
-              <v-btn
-                aria-label="Sair"
-                color="primary"
-                :icon="icons.mdiLogout"
-              />
+              <v-btn aria-label="Sair" :icon="icons.mdiLogout" />
             </v-col>
             <v-col class="d-flex flex-grow-0">
               <v-btn
                 aria-label="Alternar tema"
                 @click="toggleTheme"
-                color="primary"
                 :icon="
                   $vuetify.theme.current.dark ?
                     icons.mdiWhiteBalanceSunny
