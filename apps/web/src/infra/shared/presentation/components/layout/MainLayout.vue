@@ -48,7 +48,7 @@ export default defineComponent({
         <v-col>
           <v-row class="align-center">
             <v-col class="d-flex flex-grow-0"
-              ><v-img aspect-ratio="1/1" src="logo.png" :width="60"
+              ><v-img alt="Ícone do Dindin" aspect-ratio="1/1" src="logo.png" :width="60"
             /></v-col>
             <v-col
               ><v-btn
