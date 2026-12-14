@@ -1,6 +1,6 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
-import FeedbackAtom from '../atoms/FeedbackAtom.vue';
+import FeedbackAtom from '../components/atoms/FeedbackAtom.vue';
 
 export default defineComponent({
   components: { FeedbackAtom },

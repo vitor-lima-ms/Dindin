@@ -1,4 +1,4 @@
-import LoginPage from '../components/pages/LoginPage.vue';
+import LoginPage from '../pages/LoginPage.vue';
 import MainLayout from '../components/layout/MainLayout.vue';
 import RegisterUserPage from '@/infra/user/presentation/pages/RegisterUserPage.vue';
 import { createRouter, createWebHistory } from 'vue-router';
