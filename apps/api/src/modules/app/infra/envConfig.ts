@@ -1,6 +1,5 @@
 const REQUIRED_ENVS = [
   'NODE_ENV',
-  'API_BASE_URL',
   'PORT',
   'LOG_REQUESTS',
   'DB_HOST',
@@ -13,6 +12,7 @@ const REQUIRED_ENVS = [
   'RESEND_API_KEY',
   'FROM_MAIL',
   'TEMPLATE_ID',
+  'FRONTEND_BASE_URL',
   'MAILER_ENDPOINT',
 ] as const;
 
