@@ -1,3 +1,4 @@
+import { IsPublic } from '../../auth/infra/isPublic.decorator.js';
 import {
   Controller,
   Get,
@@ -9,6 +10,7 @@ import {
 export default class AppController {
   private readonly logger = new Logger(AppController.name);
 
+  @IsPublic(true)
   @Get()
   public health(): { health: boolean } {
     try {
