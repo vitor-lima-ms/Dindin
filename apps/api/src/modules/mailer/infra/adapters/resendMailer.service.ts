@@ -23,7 +23,7 @@ export default class ResendMailerService implements IMailerServicePort {
       template: {
         id: this.configService.get('TEMPLATE_ID')!,
         variables: {
-          API_BASE_URL: this.configService.get('API_BASE_URL')!,
+          FRONTEND_BASE_URL: this.configService.get('FRONTEND_BASE_URL')!,
           MAILER_ENDPOINT: this.configService.get('MAILER_ENDPOINT')!,
           USER_ID: emailVerification.getUserId().getValue(),
           VERIFICATION_TOKEN: emailVerification
