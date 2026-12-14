@@ -21,6 +21,7 @@ export default defineComponent({
     <v-row class="align-center justify-center">
       <v-col class="d-flex flex-grow-0">
         <v-img
+          alt="Ícone do Dindin"
           aspect-ratio="16/9"
           cover
           :height="200"
@@ -47,7 +48,24 @@ export default defineComponent({
             type="password"
             v-model="password"
           />
+          <v-row class="align-center justify-center">
+            <v-col class="d-flex justify-start">
+              <v-btn
+                aria-label="Enviar formulário"
+                :loading="isLoading"
+                type="submit"
+                >Enviar</v-btn
+              >
+            </v-col>
+          </v-row>
         </v-form>
+      </v-col>
+    </v-row>
+    <v-row class="align-center">
+      <v-col class="d-flex justify-center">
+        <v-btn @click="$router.push('/register')" variant="plain"
+          >Não possui uma conta? Registre-se</v-btn
+        >
       </v-col>
     </v-row>
   </v-container>
