@@ -14,7 +14,7 @@ const REQUIRED_ENVS = [
   'FROM_MAIL',
   'TEMPLATE_ID',
   'FRONTEND_BASE_URL',
-  'MAILER_ENDPOINT',
+  'FRONTEND_URI',
 ] as const;
 
 export default () => {
