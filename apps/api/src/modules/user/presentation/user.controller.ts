@@ -1,5 +1,6 @@
 import DeadlineForVerifyEmailExpiredError from '../app/errors/deadlineForVerifyEmailExpired.error.js';
 import EmailAlreadyTakenError from '../app/errors/emailAlreadyTaken.error.js';
+import { IsPublic } from '../../auth/infra/isPublic.decorator.js';
 import MailerServiceError from '../../mailer/app/errors/mailerService.error.js';
 import SuccessMessageOutputDTO from '../../../shared/dtos/successMessageOutput.dto.js';
 import UserAlreadyHasVerificationTokenError from '../app/errors/userAlreadyHasVerificationToken.error.js';
@@ -35,6 +36,7 @@ export default class UserController {
     private readonly verifyUserEmailUC: VerifyUserEmailUC,
   ) {}
 
+  @IsPublic(true)
   @Post()
   public async create(
     @Body() dto: CreateUserInputDTO,
