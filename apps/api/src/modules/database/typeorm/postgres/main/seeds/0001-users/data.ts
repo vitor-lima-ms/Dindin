@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
 import { faker } from '@faker-js/faker';
 
-interface RandomUser {
+interface IRandomUser {
   id: string;
   email: string;
   firstName: string;
@@ -12,7 +12,7 @@ interface RandomUser {
   deletedAt?: Date;
 }
 
-function createRandomUser(): RandomUser {
+function createRandomUser(): IRandomUser {
   const refDate = new Date();
   const randomInt = faker.number.int({ max: 10, min: 0 });
   const saltRounds = Number(process.env['SALT_ROUNDS']) || 5;
@@ -21,7 +21,10 @@ function createRandomUser(): RandomUser {
     createdAt: faker.date.past({ refDate }),
     deletedAt:
       randomInt % 2 === 0 ?
-        faker.date.between({ from: refDate, to: new Date().setFullYear(2028) })
+        faker.date.between({
+          from: refDate,
+          to: new Date(new Date().setFullYear(refDate.getFullYear() + 2)),
+        })
       : undefined,
     email: faker.internet.email(),
     firstName: faker.person.firstName(),
@@ -30,7 +33,7 @@ function createRandomUser(): RandomUser {
     passwordHash: bcrypt.hashSync('development', saltRounds),
     updatedAt: faker.date.between({
       from: refDate,
-      to: new Date().setFullYear(2027),
+      to: new Date(new Date().setFullYear(refDate.getFullYear() + 1)),
     }),
   };
 }

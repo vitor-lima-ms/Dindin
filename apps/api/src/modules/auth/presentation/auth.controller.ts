@@ -30,7 +30,7 @@ export default class AuthController {
     } catch (error) {
       this.logger.error(error);
 
-      const genericMessage = 'Erro ao criar o usuário';
+      const genericMessage = 'Credenciais inválidas';
 
       if (error instanceof UserNotFoundError)
         throw new BadRequestException(genericMessage);

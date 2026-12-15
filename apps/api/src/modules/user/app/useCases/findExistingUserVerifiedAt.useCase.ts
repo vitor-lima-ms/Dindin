@@ -12,7 +12,7 @@ export class FindExistingUserVerifiedAtUC {
   ) {}
 
   public async execute(user: User): Promise<User> {
-    const userFromRepo = await this.userRepository.findVerifiedAt(
+    const userFromRepo = await this.userRepository.findExistingUserVerifiedAt(
       User.toFindVerifiedAt(user.getId().getValue()),
     );
 

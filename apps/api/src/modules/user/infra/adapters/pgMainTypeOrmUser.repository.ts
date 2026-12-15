@@ -141,7 +141,7 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
     }
   }
 
-  public async findVerifiedAt(user: User): Promise<User> {
+  public async findExistingUserVerifiedAt(user: User): Promise<User> {
     try {
       const qb = this.pgMainTypeOrmProvider
         .getDataSource()

@@ -61,6 +61,7 @@ export default class UserController {
     }
   }
 
+  @IsPublic(true)
   @Patch('/verifyEmail')
   public async verifyEmail(
     @Body() dto: VerifyUserEmailInputDTO,

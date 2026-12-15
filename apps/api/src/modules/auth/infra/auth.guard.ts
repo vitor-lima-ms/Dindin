@@ -2,6 +2,7 @@ import { FindUserByIdUC } from '../../user/app/useCases/findById.useCase.js';
 import { IsPublic } from './isPublic.decorator.js';
 import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
+import UnauthorizedError from '../app/errors/unauthorized.error.js';
 import User from '../../user/domain/entities/user.entity.js';
 import UserNotFoundError from '../../user/app/errors/userNotFound.error.js';
 import {
@@ -51,6 +52,8 @@ export default class AuthGuard implements CanActivate {
       return true;
     } catch (error) {
       if (error instanceof UnauthorizedException) throw error;
+
+      if (error instanceof UnauthorizedError) throw new UnauthorizedException();
 
       if (error instanceof UserNotFoundError) throw new NotFoundException();
 
