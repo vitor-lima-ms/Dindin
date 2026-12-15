@@ -1,8 +1,10 @@
 import InvalidCredentialsError from '../app/errors/invalidCredentials.error.js';
 import { IsPublic } from '../infra/isPublic.decorator.js';
+import UserEmailNotVerifiedError from '../../user/app/errors/userEmailNotVerified.error.js';
 import UserNotFoundError from '../../user/app/errors/userNotFound.error.js';
 import {
   BadRequestException,
+  Body,
   Controller,
   InternalServerErrorException,
   Logger,
@@ -22,7 +24,7 @@ export default class AuthController {
 
   @IsPublic(true)
   @Post('login')
-  public async login(dto: LoginInputDTO): Promise<LoginOutputDTO> {
+  public async login(@Body() dto: LoginInputDTO): Promise<LoginOutputDTO> {
     try {
       return await this.loginUC.execute(dto);
     } catch (error) {
@@ -31,6 +33,9 @@ export default class AuthController {
       const genericMessage = 'Erro ao criar o usuário';
 
       if (error instanceof UserNotFoundError)
+        throw new BadRequestException(genericMessage);
+
+      if (error instanceof UserEmailNotVerifiedError)
         throw new BadRequestException(genericMessage);
 
       if (error instanceof InvalidCredentialsError)
