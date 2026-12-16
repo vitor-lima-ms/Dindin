@@ -3,6 +3,7 @@ import Email from '../valueObjects/email.vo.js';
 import Id from '../valueObjects/id.vo.js';
 import Name from '../valueObjects/name.vo.js';
 import Password from '../valueObjects/password.vo.js';
+import VerificationToken from '../valueObjects/verificationToken.vo.js';
 
 export default class User {
   private id!: Id;
@@ -62,6 +63,13 @@ export default class User {
     return this.deletedAt;
   }
 
+  private verificationToken!: VerificationToken;
+  public getVerificationToken(): VerificationToken {
+    if (!this.verificationToken) throw new AccessingUndefinedPropertyError();
+
+    return this.verificationToken;
+  }
+
   private constructor() {}
 
   static fromApiAfterCreate(
@@ -115,5 +123,15 @@ export default class User {
     userToSetAsCurrent.updatedAt = new Date(updatedAt);
 
     return userToSetAsCurrent;
+  }
+
+  static toVerifyEmail(id: string, verificationToken: string): User {
+    const userToVerifyEmail = new User();
+    userToVerifyEmail.id = new Id(id);
+    userToVerifyEmail.verificationToken = new VerificationToken(
+      verificationToken,
+    );
+
+    return userToVerifyEmail;
   }
 }

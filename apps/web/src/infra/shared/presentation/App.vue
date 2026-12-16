@@ -5,7 +5,7 @@
 </template>
 
 <style>
-:root {
-  --v-font-body: 'Poppins', sans-serif;
-}
+  :root {
+    --v-font-body: 'Poppins', sans-serif;
+  }
 </style>

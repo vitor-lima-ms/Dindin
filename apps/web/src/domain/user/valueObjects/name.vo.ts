@@ -1,4 +1,4 @@
-import InvalidNameError from "../errors/invalidName.error";
+import InvalidNameError from '../errors/invalidName.error';
 
 export default class Name {
   private readonly value: string;
@@ -13,6 +13,6 @@ export default class Name {
   }
 
   private isValid(name: string): boolean {
-    return name.trim().length > 1
+    return name.trim().length > 1;
   }
 }

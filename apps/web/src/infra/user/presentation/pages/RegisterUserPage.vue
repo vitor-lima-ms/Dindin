@@ -1,73 +1,73 @@
 <script lang="ts">
-import { container } from 'tsyringe';
-import { defineComponent } from 'vue';
-import FeedbackAtom from '@/infra/shared/presentation/components/atoms/FeedbackAtom.vue';
-import InvalidEmailError from '@/domain/user/errors/invalidEmail.error';
-import InvalidNameError from '@/domain/user/errors/invalidName.error';
-import InvalidPasswordError from '@/domain/user/errors/invalidPassword.error';
-import mountServerErrorMessage from '@/infra/shared/errors/mountServerErrorMessage.util';
-import {
-  CreateUserDTO,
-  CreateUserUC,
-} from '@/app/user/useCases/create.useCase';
+  import { container } from 'tsyringe';
+  import { defineComponent } from 'vue';
+  import FeedbackAtom from '@/infra/shared/presentation/components/atoms/FeedbackAtom.vue';
+  import InvalidEmailError from '@/domain/user/errors/invalidEmail.error';
+  import InvalidNameError from '@/domain/user/errors/invalidName.error';
+  import InvalidPasswordError from '@/domain/user/errors/invalidPassword.error';
+  import mountServerErrorMessage from '@/infra/shared/errors/mountServerErrorMessage.util';
+  import {
+    CreateUserInputDTO,
+    CreateUserUC,
+  } from '@/app/user/useCases/create.useCase';
 
-export default defineComponent({
-  components: { FeedbackAtom },
-  data() {
-    return {
-      email: '',
-      error: { happened: false, message: '' },
-      firstName: '',
-      isLoading: false,
-      lastName: '',
-      password: '',
-      success: { happened: false, message: '' },
-    };
-  },
-  methods: {
-    async submit() {
-      const useCase = container.resolve<CreateUserUC>('CreateUserUC');
-      this.error.happened = false;
-      this.error.message = '';
-      this.success.happened = false;
-      this.success.message = '';
-      this.isLoading = true;
-      try {
-        await useCase.execute(
-          new CreateUserDTO(
-            this.email,
-            this.firstName,
-            this.lastName,
-            this.password,
-          ),
-        );
-
-        this.success.happened = true;
-        this.success.message =
-          'Usuário registrado com sucesso! Verifique o e-mail cadastrado para mais instruções';
-
-        this.email = '';
-        this.firstName = '';
-        this.lastName = '';
-        this.password = '';
-      } catch (error) {
-        this.error.happened = true;
-
-        if (error instanceof InvalidEmailError) {
-          this.error.message = 'E-mail inválido';
-        } else if (error instanceof InvalidNameError) {
-          this.error.message = 'Nome ou sobrenome inválido';
-        } else if (error instanceof InvalidPasswordError) {
-          this.error.message = 'Senha inválida';
-        } else {
-          this.error.message = mountServerErrorMessage(error);
-        }
-      } finally {
-        this.isLoading = false;
-      }
+  export default defineComponent({
+    components: { FeedbackAtom },
+    data() {
+      return {
+        email: '',
+        error: { happened: false, message: '' },
+        firstName: '',
+        isLoading: false,
+        lastName: '',
+        password: '',
+        success: { happened: false, message: '' },
+      };
     },
-  },
-});
+    methods: {
+      async submit() {
+        const useCase = container.resolve<CreateUserUC>('CreateUserUC');
+        this.error.happened = false;
+        this.error.message = '';
+        this.success.happened = false;
+        this.success.message = '';
+        this.isLoading = true;
+        try {
+          await useCase.execute(
+            new CreateUserInputDTO(
+              this.email,
+              this.firstName,
+              this.lastName,
+              this.password,
+            ),
+          );
+
+          this.success.happened = true;
+          this.success.message =
+            'Usuário registrado com sucesso! Verifique o e-mail cadastrado para mais instruções';
+
+          this.email = '';
+          this.firstName = '';
+          this.lastName = '';
+          this.password = '';
+        } catch (error) {
+          this.error.happened = true;
+
+          if (error instanceof InvalidEmailError) {
+            this.error.message = 'E-mail inválido';
+          } else if (error instanceof InvalidNameError) {
+            this.error.message = 'Nome ou sobrenome inválido';
+          } else if (error instanceof InvalidPasswordError) {
+            this.error.message = 'Senha inválida';
+          } else {
+            this.error.message = mountServerErrorMessage(error);
+          }
+        } finally {
+          this.isLoading = false;
+        }
+      },
+    },
+  });
 </script>
 
 <template>

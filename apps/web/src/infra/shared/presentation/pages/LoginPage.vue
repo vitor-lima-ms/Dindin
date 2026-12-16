@@ -1,19 +1,19 @@
 <script lang="ts">
-import { defineComponent } from 'vue';
-import FeedbackAtom from '../components/atoms/FeedbackAtom.vue';
+  import { defineComponent } from 'vue';
+  import FeedbackAtom from '../components/atoms/FeedbackAtom.vue';
 
-export default defineComponent({
-  components: { FeedbackAtom },
-  data() {
-    return {
-      email: '',
-      error: { happened: false, message: '' },
-      isLoading: false,
-      password: '',
-      success: { happened: false, message: '' },
-    };
-  },
-});
+  export default defineComponent({
+    components: { FeedbackAtom },
+    data() {
+      return {
+        email: '',
+        error: { happened: false, message: '' },
+        isLoading: false,
+        password: '',
+        success: { happened: false, message: '' },
+      };
+    },
+  });
 </script>
 
 <template>
@@ -30,12 +30,9 @@ export default defineComponent({
         />
       </v-col>
     </v-row>
-    <v-row class="align-center justify-center">
+    <v-row>
       <v-col class="d-flex justify-center">
-        <v-form
-          class="d-flex flex-column"
-          :class="$vuetify.display.width < 768 ? 'w-100' : 'w-50'"
-        >
+        <v-form :class="$vuetify.display.width < 768 ? 'w-100' : 'w-50'">
           <v-text-field
             label="E-mail"
             placeholder="hello@world.com"
@@ -63,7 +60,9 @@ export default defineComponent({
     </v-row>
     <v-row class="align-center">
       <v-col class="d-flex justify-center">
-        <v-btn @click="$router.push('/register')" variant="plain"
+        <v-btn
+          @click="$router.push('/register')"
+          variant="plain"
           >Não possui uma conta? Registre-se</v-btn
         >
       </v-col>

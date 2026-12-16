@@ -1,44 +1,44 @@
 <script lang="ts">
-import { defineComponent } from 'vue';
-import icons from '../../icons';
+  import { defineComponent } from 'vue';
+  import icons from '../../icons';
 
-export default defineComponent({
-  computed: {
-    icons() {
-      return icons;
+  export default defineComponent({
+    computed: {
+      icons() {
+        return icons;
+      },
+      toggleMenuIcon() {
+        if (this.$vuetify.display.mobile) {
+          if (this.open) return icons.mdiArrowDown;
+          return icons.mdiArrowUp;
+        }
+        if (this.open) return icons.mdiArrowLeft;
+        return icons.mdiArrowRight;
+      },
     },
-    toggleMenuIcon() {
-      if (this.$vuetify.display.mobile) {
-        if (this.open) return icons.mdiArrowDown;
-        return icons.mdiArrowUp;
-      }
-      if (this.open) return icons.mdiArrowLeft;
-      return icons.mdiArrowRight;
+    created() {
+      this.open = !this.$vuetify.display.mobile;
     },
-  },
-  created() {
-    this.open = !this.$vuetify.display.mobile;
-  },
-  data() {
-    return { open: false };
-  },
-  methods: {
-    toggleMenu() {
-      this.open = !this.open;
+    data() {
+      return { open: false };
     },
-    async toggleTheme() {
-      await this.$vuetify.theme.toggle();
-      try {
-        localStorage.setItem(
-          'theme',
-          this.$vuetify.theme.current.dark ? 'dark' : 'light',
-        );
-      } catch {
-        // Persistir o tema é opcional: storage cheio ou bloqueado não deve travar a tela
-      }
+    methods: {
+      toggleMenu() {
+        this.open = !this.open;
+      },
+      async toggleTheme() {
+        await this.$vuetify.theme.toggle();
+        try {
+          localStorage.setItem(
+            'theme',
+            this.$vuetify.theme.current.dark ? 'dark' : 'light',
+          );
+        } catch {
+          // Persistir o tema é opcional: storage cheio ou bloqueado não deve travar a tela
+        }
+      },
     },
-  },
-});
+  });
 </script>
 
 <template>
@@ -48,7 +48,11 @@ export default defineComponent({
         <v-col>
           <v-row class="align-center">
             <v-col class="d-flex flex-grow-0"
-              ><v-img alt="Ícone do Dindin" aspect-ratio="1/1" src="logo.png" :width="60"
+              ><v-img
+                alt="Ícone do Dindin"
+                aspect-ratio="1/1"
+                src="logo.png"
+                :width="60"
             /></v-col>
             <v-col
               ><v-btn
@@ -63,7 +67,10 @@ export default defineComponent({
         <v-col>
           <v-row class="align-center justify-end">
             <v-col class="d-flex flex-grow-0">
-              <v-btn aria-label="Sair" :icon="icons.mdiLogout" />
+              <v-btn
+                aria-label="Sair"
+                :icon="icons.mdiLogout"
+              />
             </v-col>
             <v-col class="d-flex flex-grow-0">
               <v-btn

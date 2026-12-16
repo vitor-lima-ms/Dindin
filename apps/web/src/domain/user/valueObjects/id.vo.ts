@@ -1,3 +1,6 @@
+import InvalidUuidError from '../errors/invalidUuid.error';
+import { validate } from 'uuid';
+
 export default class Id {
   private readonly value: string;
   public getValue(): string {
@@ -5,6 +8,12 @@ export default class Id {
   }
 
   constructor(id: string) {
+    if (!this.isValid(id)) throw new InvalidUuidError();
+
     this.value = id;
+  }
+
+  private isValid(id: string): boolean {
+    return validate(id);
   }
 }

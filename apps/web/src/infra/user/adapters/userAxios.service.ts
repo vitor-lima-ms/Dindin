@@ -36,4 +36,11 @@ export default class UserAxiosService implements IUserServicePort {
       data.updatedAt,
     );
   }
+
+  public async verifyEmail(input: User): Promise<void> {
+    await this.axios.patch('/user/verifyEmail', {
+      userId: input.getId().getValue(),
+      verificationToken: input.getVerificationToken().getValue(),
+    });
+  }
 }

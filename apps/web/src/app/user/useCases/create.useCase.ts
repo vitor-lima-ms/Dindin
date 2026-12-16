@@ -2,7 +2,7 @@ import type { IUserServicePort } from '../ports/user.service.port';
 import User from '@/domain/user/entities/user.entity';
 import { inject, injectable } from 'tsyringe';
 
-export class CreateUserDTO {
+export class CreateUserInputDTO {
   constructor(
     public readonly email: string,
     public readonly firstName: string,
@@ -18,7 +18,7 @@ export class CreateUserUC {
     private readonly userService: IUserServicePort,
   ) {}
 
-  public async execute(dto: CreateUserDTO): Promise<void> {
+  public async execute(dto: CreateUserInputDTO): Promise<void> {
     const userToCreate = User.toCreate(
       dto.email,
       dto.firstName,

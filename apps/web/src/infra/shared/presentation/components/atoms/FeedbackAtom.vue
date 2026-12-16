@@ -1,33 +1,33 @@
 <script lang="ts">
-import { defineComponent } from 'vue';
-import icons from '../../icons';
-import type { PropType } from 'vue';
+  import { defineComponent } from 'vue';
+  import icons from '../../icons';
+  import type { PropType } from 'vue';
 
-export default defineComponent({
-  computed: {
-    computedHappened: {
-      get() {
-        return this.happened;
+  export default defineComponent({
+    computed: {
+      computedHappened: {
+        get() {
+          return this.happened;
+        },
+        set(value: boolean) {
+          this.$emit('updateHappened', { happened: value });
+        },
       },
-      set(value: boolean) {
-        this.$emit('updateHappened', { happened: value });
+      icons() {
+        return icons;
       },
     },
-    icons() {
-      return icons;
+    emits: {
+      updateHappened(payload: { happened: boolean }) {
+        return typeof payload.happened === 'boolean';
+      },
     },
-  },
-  emits: {
-    updateHappened(payload: { happened: boolean }) {
-      return typeof payload.happened === 'boolean';
+    props: {
+      happened: { required: true, type: Boolean },
+      message: { required: true, type: String },
+      type: { required: true, type: String as PropType<'error' | 'success'> },
     },
-  },
-  props: {
-    happened: { required: true, type: Boolean },
-    message: { required: true, type: String },
-    type: { required: true, type: String as PropType<'error' | 'success'> },
-  },
-});
+  });
 </script>
 
 <template>

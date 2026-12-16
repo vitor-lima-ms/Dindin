@@ -1,4 +1,4 @@
-import InvalidEmailError from "../errors/invalidEmail.error";
+import InvalidEmailError from '../errors/invalidEmail.error';
 
 export default class Email {
   private readonly value: string;
