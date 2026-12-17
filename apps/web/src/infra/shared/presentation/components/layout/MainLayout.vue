@@ -103,10 +103,7 @@
       v-model="open"
     >
       <v-list nav>
-        <v-list-item
-          title="Hello, World!"
-          to="/verifyEmail"
-        />
+        <v-list-item title="Hello, World!" />
       </v-list>
     </v-navigation-drawer>
     <v-main>

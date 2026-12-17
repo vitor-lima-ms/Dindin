@@ -15,7 +15,7 @@ const router = createRouter({
     { component: RegisterUserPage, meta: { public: true }, path: '/register' },
     {
       component: VerifyEmailPage,
-      meta: { public: false },
+      meta: { public: true },
       path: '/verifyEmail',
     },
     { component: MainLayout, meta: { public: false }, path: '/' },
@@ -30,7 +30,7 @@ router.beforeEach(async (to) => {
     authStore.setIsAuthenticated(false);
     authStore.setAuthError('Token de autenticação ausente');
 
-    router.push('/login');
+    return { path: '/login' };
   }
   if (authStore.getIsAuthenticated()) return true;
 
@@ -43,13 +43,13 @@ router.beforeEach(async (to) => {
     if (error instanceof UnauthorizedError) {
       authStore.setAuthError('Erro de autenticação');
 
-      router.push('/login');
+      return { path: '/login' };
     }
 
     authStore.setIsAuthenticated(false);
     authStore.setAuthError(String(error));
 
-    router.push('/login');
+    return { path: '/login' };
   }
 });
 

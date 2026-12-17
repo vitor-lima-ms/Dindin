@@ -62,6 +62,12 @@
         this.error.message = authError;
       }
     },
+    unmounted() {
+      const authStore = container.resolve<IAuthStorePort>('AuthPiniaStore');
+      authStore.setAuthError('');
+      this.error.happened = false;
+      this.error.message = '';
+    },
   });
 </script>
 
