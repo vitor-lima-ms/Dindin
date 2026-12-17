@@ -8,7 +8,7 @@ import User from '@/domain/user/entities/user.entity';
 export default class UserAxiosService implements IUserServicePort {
   private readonly axios: AxiosInstance = axiosService;
 
-  public async create(input: User): Promise<User> {
+  public async create(user: User): Promise<User> {
     interface ApiResponse {
       readonly createdAt: string;
       readonly email: string;
@@ -20,10 +20,10 @@ export default class UserAxiosService implements IUserServicePort {
 
     const data = (
       await this.axios.post<ApiResponse>('/user', {
-        email: input.getEmail().getValue(),
-        firstName: input.getFirstName().getValue(),
-        lastName: input.getLastName().getValue(),
-        password: input.getPassword().getValue(),
+        email: user.getEmail().getValue(),
+        firstName: user.getFirstName().getValue(),
+        lastName: user.getLastName().getValue(),
+        password: user.getPassword().getValue(),
       })
     ).data;
 
@@ -37,25 +37,25 @@ export default class UserAxiosService implements IUserServicePort {
     );
   }
 
-  public async login(input: User): Promise<User> {
+  public async login(user: User): Promise<User> {
     interface ApiResponse {
       readonly accessToken: string;
     }
 
     const data = (
       await this.axios.post<ApiResponse>('auth/login', {
-        email: input.getEmail().getValue(),
-        password: input.getPassword().getValue(),
+        email: user.getEmail().getValue(),
+        password: user.getPassword().getValue(),
       })
     ).data;
 
     return User.fromLogin(data.accessToken);
   }
 
-  public async verifyEmail(input: User): Promise<void> {
+  public async verifyEmail(user: User): Promise<void> {
     await this.axios.patch('/user/verifyEmail', {
-      userId: input.getId().getValue(),
-      verificationToken: input.getVerificationToken().getValue(),
+      userId: user.getId().getValue(),
+      verificationToken: user.getVerificationToken().getValue(),
     });
   }
 }

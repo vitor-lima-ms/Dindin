@@ -80,7 +80,7 @@ export default class User {
 
   private constructor() {}
 
-  static fromCreate(
+  public static fromCreate(
     createdAt: string,
     email: string,
     firstName: string,
@@ -99,14 +99,29 @@ export default class User {
     return userCreate;
   }
 
-  static fromLogin(accessToken: string): User {
+  public static fromGetCurrent(
+    id: string,
+    email: string,
+    firstName: string,
+    lastName: string,
+  ): User {
+    const userFromGetCurrent = new User();
+    userFromGetCurrent.id = new Id(id);
+    userFromGetCurrent.email = new Email(email);
+    userFromGetCurrent.firstName = new Name(firstName);
+    userFromGetCurrent.lastName = new Name(lastName);
+
+    return userFromGetCurrent;
+  }
+
+  public static fromLogin(accessToken: string): User {
     const userFromLogin = new User();
     userFromLogin.accessToken = new AccessToken(accessToken);
 
     return userFromLogin;
   }
 
-  static toCreate(
+  public static toCreate(
     email: string,
     firstName: string,
     lastName: string,
@@ -121,7 +136,7 @@ export default class User {
     return userToCreate;
   }
 
-  static toLogin(email: string, password: string): User {
+  public static toLogin(email: string, password: string): User {
     const userToLogin = new User();
     userToLogin.email = new Email(email);
     userToLogin.password = new Password(password);
@@ -129,26 +144,22 @@ export default class User {
     return userToLogin;
   }
 
-  static toSetAsCurrent(
+  public static toSetAsCurrent(
     id: string,
     email: string,
     firstName: string,
     lastName: string,
-    createdAt: string,
-    updatedAt: string,
   ): User {
     const userToSetAsCurrent = new User();
     userToSetAsCurrent.id = new Id(id);
     userToSetAsCurrent.email = new Email(email);
     userToSetAsCurrent.firstName = new Name(firstName);
     userToSetAsCurrent.lastName = new Name(lastName);
-    userToSetAsCurrent.createdAt = new Date(createdAt);
-    userToSetAsCurrent.updatedAt = new Date(updatedAt);
 
     return userToSetAsCurrent;
   }
 
-  static toVerifyEmail(id: string, verificationToken: string): User {
+  public static toVerifyEmail(id: string, verificationToken: string): User {
     const userToVerifyEmail = new User();
     userToVerifyEmail.id = new Id(id);
     userToVerifyEmail.verificationToken = new VerificationToken(

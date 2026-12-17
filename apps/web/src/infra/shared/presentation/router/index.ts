@@ -1,11 +1,13 @@
 import { container } from 'tsyringe';
 import type { IAuthServicePort } from '@/app/auth/ports/auth.service.port.ts';
 import type IAuthStorePort from '@/app/auth/ports/auth.store.port.ts';
+import type IUserStorePort from '@/app/user/ports/user.store.port.ts';
 import LoginPage from '../../../auth/presentation/pages/LoginPage.vue';
 import MainLayout from '../components/layout/MainLayout.vue';
 import mountServerErrorMessage from '../../errors/mountServerErrorMessage.util.ts';
 import RegisterUserPage from '@/infra/user/presentation/pages/RegisterUserPage.vue';
 import UnauthorizedError from '../../errors/unauthorized.error.ts';
+import User from '@/domain/user/entities/user.entity.ts';
 import VerifyEmailPage from '../../../user/presentation/pages/VerifyEmailPage.vue';
 import { createRouter, createWebHistory } from 'vue-router';
 
@@ -41,11 +43,20 @@ router.beforeEach(async (to) => {
   }
 
   const authService = container.resolve<IAuthServicePort>('AuthAxiosService');
+  const userStore = container.resolve<IUserStorePort>('UserPiniaStore');
   if (localStorage.getItem('accessToken') && to.path !== '/login') {
     if (to.meta.public) return true;
 
     try {
-      await authService.verifyAuthStatus();
+      const verifyAuthStatusOutput = await authService.verifyAuthStatus();
+      userStore.setAsCurrent(
+        User.toSetAsCurrent(
+          verifyAuthStatusOutput.id,
+          verifyAuthStatusOutput.email,
+          verifyAuthStatusOutput.firstName,
+          verifyAuthStatusOutput.lastName,
+        ),
+      );
       authStore.setIsAuthenticated(true);
 
       return true;
@@ -75,7 +86,15 @@ router.beforeEach(async (to) => {
   }
   if (localStorage.getItem('accessToken') && to.path === '/login') {
     try {
-      await authService.verifyAuthStatus();
+      const verifyAuthStatusOutput = await authService.verifyAuthStatus();
+      userStore.setAsCurrent(
+        User.toSetAsCurrent(
+          verifyAuthStatusOutput.id,
+          verifyAuthStatusOutput.email,
+          verifyAuthStatusOutput.firstName,
+          verifyAuthStatusOutput.lastName,
+        ),
+      );
       authStore.setIsAuthenticated(true);
 
       return { path: '/' };

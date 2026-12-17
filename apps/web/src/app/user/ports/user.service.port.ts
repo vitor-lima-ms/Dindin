@@ -1,7 +1,7 @@
 import User from '@/domain/user/entities/user.entity';
 
 export default interface IUserServicePort {
-  create(input: User): Promise<User>;
-  login(input: User): Promise<User>;
-  verifyEmail(input: User): Promise<void>;
+  create(user: User): Promise<User>;
+  login(user: User): Promise<User>;
+  verifyEmail(user: User): Promise<void>;
 }

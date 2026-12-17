@@ -3,6 +3,7 @@
   import { defineComponent } from 'vue';
   import type IAuthStorePort from '@/app/auth/ports/auth.store.port';
   import icons from '../../icons';
+  import type IUserStorePort from '@/app/user/ports/user.store.port';
 
   export default defineComponent({
     computed: {
@@ -16,6 +17,15 @@
         }
         if (this.open) return icons.mdiArrowLeft;
         return icons.mdiArrowRight;
+      },
+      userInfo() {
+        const userStore = container.resolve<IUserStorePort>('UserPiniaStore');
+        return {
+          email: userStore.getCurrent().getEmail().getValue(),
+          firstName: userStore.getCurrent().getFirstName().getValue(),
+          id: userStore.getCurrent().getId().getValue(),
+          lastName: userStore.getCurrent().getLastName().getValue(),
+        };
       },
     },
     created() {
@@ -71,6 +81,7 @@
                 "
                 @click="toggleMenu"
                 :icon="toggleMenuIcon"
+                v-if="$vuetify.display.mobile"
             /></v-col>
           </v-row>
         </v-col>
@@ -99,11 +110,25 @@
       </v-row>
     </v-app-bar>
     <v-navigation-drawer
+      :expand-on-hover="!$vuetify.display.mobile"
       :location="$vuetify.display.mobile ? 'bottom' : undefined"
+      :permanent="!$vuetify.display.mobile"
+      :rail="!$vuetify.display.mobile"
       v-model="open"
     >
       <v-list nav>
-        <v-list-item title="Hello, World!" />
+        <v-list-item
+          prepend-avatar="https://randomuser.me/api/portraits/women/85.jpg"
+          :subtitle="userInfo.email"
+          :title="`Olá, ${userInfo.firstName} ${userInfo.lastName}!`"
+        />
+        <v-divider />
+        <v-list-item
+          base-color="primary"
+          prepend-gap="15"
+          :prepend-icon="icons.mdiHome"
+          title="Hello, World!"
+        />
       </v-list>
     </v-navigation-drawer>
     <v-main>
