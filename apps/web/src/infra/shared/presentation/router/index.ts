@@ -3,6 +3,7 @@ import type { IAuthServicePort } from '@/app/auth/ports/auth.service.port.ts';
 import type IAuthStorePort from '@/app/auth/ports/auth.store.port.ts';
 import LoginPage from '../../../auth/presentation/pages/LoginPage.vue';
 import MainLayout from '../components/layout/MainLayout.vue';
+import mountServerErrorMessage from '../../errors/mountServerErrorMessage.util.ts';
 import RegisterUserPage from '@/infra/user/presentation/pages/RegisterUserPage.vue';
 import UnauthorizedError from '../../errors/unauthorized.error.ts';
 import VerifyEmailPage from '../../../user/presentation/pages/VerifyEmailPage.vue';
@@ -23,34 +24,75 @@ const router = createRouter({
 });
 
 router.beforeEach(async (to) => {
-  if (to.meta.public) return true;
-
   const authStore = container.resolve<IAuthStorePort>('AuthPiniaStore');
-  if (!localStorage.getItem('accessToken')) {
+
+  if (!localStorage.getItem('accessToken') && !to.meta.public) {
     authStore.setIsAuthenticated(false);
-    authStore.setAuthError('Token de autenticação ausente');
+    authStore.setAuthError('Usuário não autenticado');
 
     return { path: '/login' };
   }
-  if (authStore.getIsAuthenticated()) return true;
+  if (!localStorage.getItem('accessToken') && to.meta.public) return true;
+
+  if (authStore.getIsAuthenticated()) {
+    if (to.path === '/login') return { path: '/' };
+
+    return true;
+  }
 
   const authService = container.resolve<IAuthServicePort>('AuthAxiosService');
-  try {
-    await authService.verifyAuthStatus();
-    authStore.setIsAuthenticated(true);
-    return true;
-  } catch (error) {
-    if (error instanceof UnauthorizedError) {
-      authStore.setAuthError('Erro de autenticação');
+  if (localStorage.getItem('accessToken') && to.path !== '/login') {
+    if (to.meta.public) return true;
+
+    try {
+      await authService.verifyAuthStatus();
+      authStore.setIsAuthenticated(true);
+
+      return true;
+    } catch (error) {
+      localStorage.removeItem('accessToken');
+
+      if (error instanceof UnauthorizedError) {
+        authStore.setIsAuthenticated(false);
+        authStore.setAuthError('Erro de autenticação');
+
+        return { path: '/login' };
+      }
+
+      authStore.setIsAuthenticated(false);
+      authStore.setAuthError(mountServerErrorMessage(error));
 
       return { path: '/login' };
     }
+  }
+  if (!localStorage.getItem('accessToken') && to.path !== '/login') {
+    if (to.meta.public) return true;
 
     authStore.setIsAuthenticated(false);
-    authStore.setAuthError(String(error));
+    authStore.setAuthError('Usuário não autenticado');
 
     return { path: '/login' };
   }
+  if (localStorage.getItem('accessToken') && to.path === '/login') {
+    try {
+      await authService.verifyAuthStatus();
+      authStore.setIsAuthenticated(true);
+
+      return { path: '/' };
+    } catch (error) {
+      localStorage.removeItem('accessToken');
+
+      if (error instanceof UnauthorizedError) {
+        return true;
+      }
+
+      authStore.setIsAuthenticated(false);
+      authStore.setAuthError(mountServerErrorMessage(error));
+
+      return true;
+    }
+  }
+  if (!localStorage.getItem('accessToken') && to.path === '/login') return true;
 });
 
 export default router;
