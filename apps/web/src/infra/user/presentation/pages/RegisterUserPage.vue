@@ -111,7 +111,7 @@
             v-model="password"
           />
           <v-btn
-            aria-label="Enviar formulário"
+            aria-label="Enviar formulário de registro"
             :loading="isLoading"
             type="submit"
             >Enviar</v-btn

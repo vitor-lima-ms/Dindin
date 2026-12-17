@@ -1,4 +1,4 @@
-import type { IUserServicePort } from '../ports/user.service.port';
+import type IUserServicePort from '../ports/user.service.port';
 import User from '@/domain/user/entities/user.entity';
 import { inject, injectable } from 'tsyringe';
 
@@ -25,6 +25,6 @@ export class CreateUserUC {
       dto.lastName,
       dto.password,
     );
-    await this.userService.createUser(userToCreate);
+    await this.userService.create(userToCreate);
   }
 }

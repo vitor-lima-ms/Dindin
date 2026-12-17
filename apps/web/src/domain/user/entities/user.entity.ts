@@ -1,4 +1,5 @@
 import AccessingUndefinedPropertyError from '@/domain/shared/errors/accessingUndefineProperty.error.js';
+import AccessToken from '../valueObjects/accessToken.vo.js';
 import Email from '../valueObjects/email.vo.js';
 import Id from '../valueObjects/id.vo.js';
 import Name from '../valueObjects/name.vo.js';
@@ -70,9 +71,16 @@ export default class User {
     return this.verificationToken;
   }
 
+  private accessToken!: AccessToken;
+  public getAccessToken(): AccessToken {
+    if (!this.accessToken) throw new AccessingUndefinedPropertyError();
+
+    return this.accessToken;
+  }
+
   private constructor() {}
 
-  static fromApiAfterCreate(
+  static fromCreate(
     createdAt: string,
     email: string,
     firstName: string,
@@ -80,15 +88,22 @@ export default class User {
     lastName: string,
     updatedAt: string,
   ): User {
-    const userFromApiAfterCreate = new User();
-    userFromApiAfterCreate.createdAt = new Date(createdAt);
-    userFromApiAfterCreate.email = new Email(email);
-    userFromApiAfterCreate.firstName = new Name(firstName);
-    userFromApiAfterCreate.id = new Id(id);
-    userFromApiAfterCreate.lastName = new Name(lastName);
-    userFromApiAfterCreate.updatedAt = new Date(updatedAt);
+    const userCreate = new User();
+    userCreate.createdAt = new Date(createdAt);
+    userCreate.email = new Email(email);
+    userCreate.firstName = new Name(firstName);
+    userCreate.id = new Id(id);
+    userCreate.lastName = new Name(lastName);
+    userCreate.updatedAt = new Date(updatedAt);
 
-    return userFromApiAfterCreate;
+    return userCreate;
+  }
+
+  static fromLogin(accessToken: string): User {
+    const userFromLogin = new User();
+    userFromLogin.accessToken = new AccessToken(accessToken);
+
+    return userFromLogin;
   }
 
   static toCreate(
@@ -104,6 +119,14 @@ export default class User {
     userToCreate.password = new Password(password);
 
     return userToCreate;
+  }
+
+  static toLogin(email: string, password: string): User {
+    const userToLogin = new User();
+    userToLogin.email = new Email(email);
+    userToLogin.password = new Password(password);
+
+    return userToLogin;
   }
 
   static toSetAsCurrent(

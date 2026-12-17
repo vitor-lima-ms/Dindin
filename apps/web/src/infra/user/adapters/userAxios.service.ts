@@ -1,21 +1,21 @@
 import type { AxiosInstance } from 'axios';
 import axiosService from '@/infra/shared/adapters/baseAxios.service';
 import { injectable } from 'tsyringe';
-import type { IUserServicePort } from '@/app/user/ports/user.service.port';
+import type IUserServicePort from '@/app/user/ports/user.service.port';
 import User from '@/domain/user/entities/user.entity';
 
 @injectable()
 export default class UserAxiosService implements IUserServicePort {
   private readonly axios: AxiosInstance = axiosService;
 
-  public async createUser(input: User): Promise<User> {
+  public async create(input: User): Promise<User> {
     interface ApiResponse {
-      createdAt: string;
-      email: string;
-      firstName: string;
-      id: string;
-      lastName: string;
-      updatedAt: string;
+      readonly createdAt: string;
+      readonly email: string;
+      readonly firstName: string;
+      readonly id: string;
+      readonly lastName: string;
+      readonly updatedAt: string;
     }
 
     const data = (
@@ -27,7 +27,7 @@ export default class UserAxiosService implements IUserServicePort {
       })
     ).data;
 
-    return User.fromApiAfterCreate(
+    return User.fromCreate(
       data.createdAt,
       data.email,
       data.firstName,
@@ -35,6 +35,21 @@ export default class UserAxiosService implements IUserServicePort {
       data.lastName,
       data.updatedAt,
     );
+  }
+
+  public async login(input: User): Promise<User> {
+    interface ApiResponse {
+      readonly accessToken: string;
+    }
+
+    const data = (
+      await this.axios.post<ApiResponse>('auth/login', {
+        email: input.getEmail().getValue(),
+        password: input.getPassword().getValue(),
+      })
+    ).data;
+
+    return User.fromLogin(data.accessToken);
   }
 
   public async verifyEmail(input: User): Promise<void> {

@@ -12,7 +12,7 @@ export default class Password {
     this.value = password;
   }
 
-  public isValid(password: string): boolean {
+  private isValid(password: string): boolean {
     const regex =
       /^(?=[^a-z]*[a-z])(?=[^A-Z]*[A-Z])(?=[^\d]*[\d])(?=[^!@#$%&*()_=+]*[!@#$%&*()_=+])/g;
 

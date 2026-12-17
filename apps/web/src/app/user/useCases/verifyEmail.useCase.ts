@@ -1,4 +1,4 @@
-import type { IUserServicePort } from '../ports/user.service.port';
+import type IUserServicePort from '../ports/user.service.port';
 import User from '@/domain/user/entities/user.entity';
 import { inject, injectable } from 'tsyringe';
 

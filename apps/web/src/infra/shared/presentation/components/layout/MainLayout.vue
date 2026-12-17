@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { container } from 'tsyringe';
   import { defineComponent } from 'vue';
+  import type IAuthStorePort from '@/app/auth/ports/auth.store.port';
   import icons from '../../icons';
 
   export default defineComponent({
@@ -23,6 +25,14 @@
       return { open: false };
     },
     methods: {
+      logout() {
+        localStorage.removeItem('accessToken');
+
+        const authStore = container.resolve<IAuthStorePort>('AuthPiniaStore');
+        authStore.setIsAuthenticated(false);
+
+        this.$router.push('/login');
+      },
       toggleMenu() {
         this.open = !this.open;
       },
@@ -69,6 +79,7 @@
             <v-col class="d-flex flex-grow-0">
               <v-btn
                 aria-label="Sair"
+                @click="logout"
                 :icon="icons.mdiLogout"
               />
             </v-col>
@@ -92,7 +103,10 @@
       v-model="open"
     >
       <v-list nav>
-        <v-list-item title="Hello, World!" />
+        <v-list-item
+          title="Hello, World!"
+          to="/verifyEmail"
+        />
       </v-list>
     </v-navigation-drawer>
     <v-main>

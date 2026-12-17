@@ -2,6 +2,7 @@ import DeadlineForVerifyEmailExpiredError from '../app/errors/deadlineForVerifyE
 import EmailAlreadyTakenError from '../app/errors/emailAlreadyTaken.error.js';
 import { IsPublic } from '../../auth/infra/isPublic.decorator.js';
 import MailerServiceError from '../../mailer/app/errors/mailerService.error.js';
+import { Request } from 'express';
 import SuccessMessageOutputDTO from '../../../shared/dtos/successMessageOutput.dto.js';
 import UserAlreadyHasVerificationTokenError from '../app/errors/userAlreadyHasVerificationToken.error.js';
 import UserAlreadyVerifiedEmailError from '../app/errors/userAlreadyVerifiedEmail.error.js';
@@ -11,11 +12,13 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Get,
   InternalServerErrorException,
   Logger,
   NotFoundException,
   Patch,
   Post,
+  Req,
 } from '@nestjs/common';
 import {
   CreateUserInputDTO,
@@ -26,6 +29,15 @@ import {
   VerifyUserEmailInputDTO,
   VerifyUserEmailUC,
 } from '../app/useCases/verifyEmail.useCase.js';
+
+class MeOutput {
+  constructor(
+    public readonly email: string,
+    public readonly firstName: string,
+    public readonly id: string,
+    public readonly lastName: string,
+  ) {}
+}
 
 @Controller('user')
 export default class UserController {
@@ -59,6 +71,16 @@ export default class UserController {
 
       throw new InternalServerErrorException(undefined, { cause: error });
     }
+  }
+
+  @Get('me')
+  public me(@Req() req: Request): MeOutput {
+    return new MeOutput(
+      req.user.email,
+      req.user.firstName,
+      req.user.id,
+      req.user.lastName,
+    );
   }
 
   @IsPublic(true)
