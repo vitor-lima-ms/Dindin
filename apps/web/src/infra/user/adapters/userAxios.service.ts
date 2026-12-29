@@ -9,7 +9,7 @@ export default class UserAxiosService implements IUserServicePort {
   private readonly axios: AxiosInstance = axiosService;
 
   public async create(user: User): Promise<User> {
-    interface ApiResponse {
+    interface IApiResponse {
       readonly createdAt: string;
       readonly email: string;
       readonly firstName: string;
@@ -19,7 +19,7 @@ export default class UserAxiosService implements IUserServicePort {
     }
 
     const data = (
-      await this.axios.post<ApiResponse>('/user', {
+      await this.axios.post<IApiResponse>('/user', {
         email: user.getEmail().getValue(),
         firstName: user.getFirstName().getValue(),
         lastName: user.getLastName().getValue(),

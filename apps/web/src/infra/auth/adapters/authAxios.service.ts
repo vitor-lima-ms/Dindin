@@ -11,14 +11,14 @@ export default class AuthAxiosService implements IAuthServicePort {
   private readonly axios: AxiosInstance = axiosService;
 
   public async verifyAuthStatus(): Promise<VerifyAuthStatusOutput> {
-    interface ApiResponse {
+    interface IApiResponse {
       readonly email: string;
       readonly firstName: string;
       readonly id: string;
       readonly lastName: string;
     }
 
-    const data = (await this.axios.get<ApiResponse>('user/me')).data;
+    const data = (await this.axios.get<IApiResponse>('user/me')).data;
 
     return new VerifyAuthStatusOutput(
       data.email,
