@@ -4,6 +4,7 @@ import Email from '../valueObjects/email.vo.js';
 import Id from '../valueObjects/id.vo.js';
 import Name from '../valueObjects/name.vo.js';
 import Password from '../valueObjects/password.vo.js';
+import ProfilePhoto from '../valueObjects/profilePhoto.vo.js';
 import VerificationToken from '../valueObjects/verificationToken.vo.js';
 
 export default class User {
@@ -78,6 +79,13 @@ export default class User {
     return this.accessToken;
   }
 
+  private profilePhoto!: string | null;
+  public getProfilePhoto(): string | null {
+    if (this.profilePhoto === undefined) throw new AccessingUndefinedPropertyError();
+
+    return this.profilePhoto;
+  }
+
   private constructor() {}
 
   public static fromCreate(
@@ -114,6 +122,13 @@ export default class User {
     return userFromGetCurrent;
   }
 
+  public static fromGetProfilePhoto(profilePhotoUrl: string | null): User {
+    const userFromGetProfilePhoto = new User();
+    userFromGetProfilePhoto.profilePhoto = new ProfilePhoto(profilePhotoUrl).getUrl();
+
+    return userFromGetProfilePhoto;
+  }
+
   public static fromLogin(accessToken: string): User {
     const userFromLogin = new User();
     userFromLogin.accessToken = new AccessToken(accessToken);
@@ -121,17 +136,19 @@ export default class User {
     return userFromLogin;
   }
 
-  public static toCreate(
+  public static async toCreate(
     email: string,
     firstName: string,
     lastName: string,
     password: string,
-  ): User {
+    profilePhoto: File,
+  ): Promise<User> {
     const userToCreate = new User();
     userToCreate.email = new Email(email);
     userToCreate.firstName = new Name(firstName);
     userToCreate.lastName = new Name(lastName);
     userToCreate.password = new Password(password);
+    userToCreate.profilePhoto = await new ProfilePhoto(profilePhoto).toBase64();
 
     return userToCreate;
   }

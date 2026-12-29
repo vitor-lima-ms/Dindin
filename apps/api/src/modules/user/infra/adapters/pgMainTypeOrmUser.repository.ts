@@ -26,6 +26,7 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
           userQb.values({
             email: user.getEmail().getValue(),
             first_name: user.getFirstName().getValue(),
+            id: user.getId().getValue(),
             last_name: user.getLastName().getValue(),
             password_hash: user
               .getPassword()

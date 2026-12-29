@@ -8,6 +8,7 @@ export class CreateUserInputDTO {
     public readonly firstName: string,
     public readonly lastName: string,
     public readonly password: string,
+    public readonly profilePhoto: File,
   ) {}
 }
 
@@ -19,11 +20,12 @@ export class CreateUserUC {
   ) {}
 
   public async execute(dto: CreateUserInputDTO): Promise<void> {
-    const userToCreate = User.toCreate(
+    const userToCreate = await User.toCreate(
       dto.email,
       dto.firstName,
       dto.lastName,
       dto.password,
+      dto.profilePhoto,
     );
     await this.userService.create(userToCreate);
   }

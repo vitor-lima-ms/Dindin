@@ -4,10 +4,21 @@ import { Inject } from '@nestjs/common';
 import { Transform } from 'class-transformer';
 import User from '../../domain/entities/user.entity.js';
 import {
+  BUCKET_PORT,
+  IBucketPort,
+} from '../../../bucket/app/ports/bucket.port.js';
+import {
   IMailerServicePort,
   MAILER_SERVICE,
 } from '../../../mailer/app/ports/mailer.service.port.js';
-import { IsEmail, Length, Matches } from 'class-validator';
+import {
+  IsBase64,
+  IsEmail,
+  Length,
+  Matches,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 import {
   IUserRepositoryPort,
   USER_REPOSITORY,
@@ -15,14 +26,17 @@ import {
 
 export class CreateUserInputDTO {
   @IsEmail()
+  @MaxLength(255)
   public email: string;
 
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-  @Length(2)
+  @MinLength(2)
+  @MaxLength(100)
   public firstName: string;
 
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-  @Length(2)
+  @MinLength(2)
+  @MaxLength(100)
   public lastName: string;
 
   @Length(6, 12)
@@ -30,6 +44,11 @@ export class CreateUserInputDTO {
     /^(?=[^a-z]*[a-z])(?=[^A-Z]*[A-Z])(?=[^\d]*[\d])(?=[^!@#$%&*()_=+]*[!@#$%&*()_=+])/g,
   )
   public password: string;
+
+  @IsBase64()
+  @Matches(/^(iVBORw0KGgo)|^(\/9j\/)/g)
+  @MaxLength(4_000_000)
+  public profilePhoto: string;
 }
 export class CreateUserOutputDTO {
   constructor(
@@ -44,6 +63,8 @@ export class CreateUserOutputDTO {
 
 export class CreateUserUC {
   constructor(
+    @Inject(BUCKET_PORT)
+    private readonly bucketAdapter: IBucketPort,
     @Inject(MAILER_SERVICE)
     private readonly mailerService: IMailerServicePort,
     @Inject(USER_REPOSITORY)
@@ -57,10 +78,17 @@ export class CreateUserUC {
       dto.lastName,
       dto.password,
     );
+
     const existingUser = await this.userRepository.findByEmail(
       User.toFindByEmail(userToCreate.getEmail().getValue()),
     );
     if (existingUser) throw new EmailAlreadyTakenError();
+
+    await this.bucketAdapter.saveUserProfilePhoto(
+      userToCreate,
+      dto.profilePhoto,
+    );
+
     const createdUser = await this.userRepository.create(userToCreate);
 
     await this.mailerService.sendEmailConfirmationMail(

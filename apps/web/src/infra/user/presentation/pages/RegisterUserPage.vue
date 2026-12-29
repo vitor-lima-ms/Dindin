@@ -5,6 +5,7 @@
   import InvalidEmailError from '@/domain/user/errors/invalidEmail.error';
   import InvalidNameError from '@/domain/user/errors/invalidName.error';
   import InvalidPasswordError from '@/domain/user/errors/invalidPassword.error';
+  import InvalidProfilePhotoError from '@/domain/user/errors/invalidProfilePhoto.error';
   import mountServerErrorMessage from '@/infra/shared/errors/mountServerErrorMessage.util';
   import {
     CreateUserInputDTO,
@@ -21,6 +22,7 @@
         isLoading: false,
         lastName: '',
         password: '',
+        profilePhoto: undefined,
         success: { happened: false, message: '' },
       };
     },
@@ -33,12 +35,19 @@
         this.success.message = '';
         this.isLoading = true;
         try {
+          if (!this.profilePhoto) {
+            this.error.happened = true;
+            this.error.message = 'Selecione uma foto de perfil';
+            return;
+          }
+
           await useCase.execute(
             new CreateUserInputDTO(
               this.email,
               this.firstName,
               this.lastName,
               this.password,
+              this.profilePhoto,
             ),
           );
 
@@ -50,6 +59,7 @@
           this.firstName = '';
           this.lastName = '';
           this.password = '';
+          this.profilePhoto = undefined;
         } catch (error) {
           this.error.happened = true;
 
@@ -59,6 +69,8 @@
             this.error.message = 'Nome ou sobrenome inválido';
           } else if (error instanceof InvalidPasswordError) {
             this.error.message = 'Senha inválida';
+          } else if (error instanceof InvalidProfilePhotoError) {
+            this.error.message = error.message;
           } else {
             this.error.message = mountServerErrorMessage(error);
           }
@@ -109,6 +121,12 @@
             required
             type="password"
             v-model="password"
+          />
+          <v-file-upload
+            clearable
+            density="compact"
+            title="Foto de perfil"
+            v-model="profilePhoto"
           />
           <v-btn
             aria-label="Enviar formulário de registro"

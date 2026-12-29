@@ -15,6 +15,11 @@ const REQUIRED_ENVS = [
   'TEMPLATE_ID',
   'FRONTEND_BASE_URL',
   'FRONTEND_URI',
+  'BUCKET_ACCESS_KEY_ID',
+  'BUCKET_SECRET_ACCESS_KEY',
+  'BUCKET_ENDPOINT',
+  'BUCKET_REGION',
+  'BUCKET_NAME',
 ] as const;
 
 export default () => {

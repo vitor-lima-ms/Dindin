@@ -29,6 +29,13 @@ export default class AuthGuard implements CanActivate {
   ) {}
 
   public async canActivate(context: ExecutionContext): Promise<boolean> {
+    interface IReqUser {
+      readonly email: string;
+      readonly firstName: string;
+      readonly id: string;
+      readonly lastName: string;
+    }
+
     try {
       const isPublic = this.reflector.get(IsPublic, context.getHandler());
       if (isPublic) return true;
@@ -48,7 +55,7 @@ export default class AuthGuard implements CanActivate {
         firstName: existingUser.getFirstName().getValue(),
         id: existingUser.getId().getValue(),
         lastName: existingUser.getLastName().getValue(),
-      };
+      } satisfies IReqUser;
       return true;
     } catch (error) {
       if (error instanceof UnauthorizedException) throw error;

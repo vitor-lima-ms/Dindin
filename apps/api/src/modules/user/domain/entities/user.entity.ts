@@ -4,6 +4,7 @@ import EmailVerification from '../../../mailer/domain/entities/emailVerification
 import Id from '../valueObjects/id.vo.js';
 import Name from '../valueObjects/name.vo.js';
 import Password from '../valueObjects/password.vo.js';
+import ProfilePhotoUrl from '../valueObjects/profilePhotoUrl.vo.js';
 
 export default class User {
   private id: Id;
@@ -80,6 +81,13 @@ export default class User {
     return this.emailVerification;
   }
 
+  private profilePhotoUrl: ProfilePhotoUrl;
+  public getProfilePhotoUrl(): ProfilePhotoUrl {
+    if (!this.profilePhotoUrl) throw new AccessingUndefinedPropertyError();
+
+    return this.profilePhotoUrl;
+  }
+
   private constructor() {}
 
   public static fromCreate(
@@ -146,6 +154,13 @@ export default class User {
     return userFromFindVerifiedAt;
   }
 
+  public static fromGetProfilePhoto(profilePhotoUrl: string): User {
+    const userFromGetProfilePhoto = new User();
+    userFromGetProfilePhoto.profilePhotoUrl = new ProfilePhotoUrl(profilePhotoUrl);
+
+    return userFromGetProfilePhoto;
+  }
+
   public static toCreate(
     email: string,
     firstName: string,
@@ -153,6 +168,7 @@ export default class User {
     password: string,
   ): User {
     const userToCreate = new User();
+    userToCreate.id = new Id();
     userToCreate.email = new Email(email);
     userToCreate.firstName = new Name(firstName);
     userToCreate.lastName = new Name(lastName);

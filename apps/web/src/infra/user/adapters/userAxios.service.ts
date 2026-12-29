@@ -24,6 +24,7 @@ export default class UserAxiosService implements IUserServicePort {
         firstName: user.getFirstName().getValue(),
         lastName: user.getLastName().getValue(),
         password: user.getPassword().getValue(),
+        profilePhoto: user.getProfilePhoto(),
       })
     ).data;
 
@@ -35,6 +36,16 @@ export default class UserAxiosService implements IUserServicePort {
       data.lastName,
       data.updatedAt,
     );
+  }
+
+  public async getProfilePhoto(): Promise<User> {
+    interface ApiResponse {
+      readonly profilePhotoUrl: string | null;
+    }
+
+    const data = (await this.axios.get<ApiResponse>('user/profilePhoto')).data;
+
+    return User.fromGetProfilePhoto(data.profilePhotoUrl);
   }
 
   public async login(user: User): Promise<User> {

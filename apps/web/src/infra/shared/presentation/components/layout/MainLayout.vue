@@ -1,11 +1,15 @@
 <script lang="ts">
   import { container } from 'tsyringe';
   import { defineComponent } from 'vue';
+  import FeedbackAtom from '../atoms/FeedbackAtom.vue';
+  import { GetUserProfilePhotoUC } from '@/app/user/useCases/getProfilePhoto.useCase';
   import type IAuthStorePort from '@/app/auth/ports/auth.store.port';
   import icons from '../../icons';
   import type IUserStorePort from '@/app/user/ports/user.store.port';
+  import mountServerErrorMessage from '@/infra/shared/errors/mountServerErrorMessage.util';
 
   export default defineComponent({
+    components: { FeedbackAtom },
     computed: {
       icons() {
         return icons;
@@ -32,7 +36,12 @@
       this.open = !this.$vuetify.display.mobile;
     },
     data() {
-      return { open: false };
+      return {
+        error: { happened: false, message: '' },
+        isLoading: false,
+        open: false,
+        userProfilePhoto: null as string | null,
+      };
     },
     methods: {
       logout() {
@@ -57,6 +66,24 @@
           // Persistir o tema é opcional: storage cheio ou bloqueado não deve travar a tela
         }
       },
+    },
+    async mounted() {
+      const useCase = container.resolve<GetUserProfilePhotoUC>(
+        'GetUserProfilePhotoUC',
+      );
+      this.error.happened = false;
+      this.error.message = '';
+      this.isLoading = true;
+      try {
+        const output = await useCase.execute();
+
+        this.userProfilePhoto = output.profilePhotoUrl;
+      } catch (error) {
+        this.error.happened = true;
+        this.error.message = mountServerErrorMessage(error);
+      } finally {
+        this.isLoading = false;
+      }
     },
   });
 </script>
@@ -118,9 +145,16 @@
     >
       <v-list nav>
         <v-list-item
-          prepend-avatar="https://randomuser.me/api/portraits/women/85.jpg"
+          :prepend-icon="icons.mdiAccount"
           :subtitle="userInfo.email"
           :title="`Olá, ${userInfo.firstName} ${userInfo.lastName}!`"
+          v-if="isLoading || !userProfilePhoto"
+        />
+        <v-list-item
+          :prepend-avatar="userProfilePhoto"
+          :subtitle="userInfo.email"
+          :title="`Olá, ${userInfo.firstName} ${userInfo.lastName}!`"
+          v-else
         />
         <v-divider />
         <v-list-item
@@ -135,6 +169,12 @@
       <v-container>
         <v-sheet> </v-sheet>
       </v-container>
+      <feedback-atom
+        :happened="error.happened"
+        :message="error.message"
+        type="error"
+        @update-happened="(payload) => (error.happened = payload.happened)"
+      />
     </v-main>
   </v-layout>
 </template>

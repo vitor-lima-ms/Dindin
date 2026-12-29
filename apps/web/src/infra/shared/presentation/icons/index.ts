@@ -1,4 +1,5 @@
 import {
+  mdiAccount,
   mdiArrowDown,
   mdiArrowLeft,
   mdiArrowRight,
@@ -12,6 +13,7 @@ import {
 } from '@mdi/js';
 
 export default {
+  mdiAccount,
   mdiArrowDown,
   mdiArrowLeft,
   mdiArrowRight,

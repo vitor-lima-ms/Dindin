@@ -26,6 +26,11 @@ import {
   CreateUserUC,
 } from '../app/useCases/create.useCase.js';
 import {
+  GetUserProfilePhotoInputDTO,
+  GetUserProfilePhotoOuputDTO,
+  GetUserProfilePhotoUC,
+} from '../app/useCases/getProfilePhoto.useCase.js';
+import {
   VerifyUserEmailInputDTO,
   VerifyUserEmailUC,
 } from '../app/useCases/verifyEmail.useCase.js';
@@ -45,6 +50,7 @@ export default class UserController {
 
   constructor(
     private readonly createUserUC: CreateUserUC,
+    private readonly getUserProfilePhotoUC: GetUserProfilePhotoUC,
     private readonly verifyUserEmailUC: VerifyUserEmailUC,
   ) {}
 
@@ -68,6 +74,22 @@ export default class UserController {
 
       if (error instanceof MailerServiceError)
         throw new InternalServerErrorException(undefined, { cause: error });
+
+      throw new InternalServerErrorException(undefined, { cause: error });
+    }
+  }
+
+  @Get('profilePhoto')
+  public async getProfilePhoto(
+    @Req() req: Request,
+  ): Promise<GetUserProfilePhotoOuputDTO> {
+    try {
+      return await this.getUserProfilePhotoUC.execute(new GetUserProfilePhotoInputDTO(req.user.id));
+    } catch (error) {
+      this.logger.error(error);
+
+      if (error instanceof UserNotFoundError)
+        throw new NotFoundException('Usuário não encontrado');
 
       throw new InternalServerErrorException(undefined, { cause: error });
     }
