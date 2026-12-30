@@ -66,20 +66,16 @@ async function main() {
       let iterationCounter = 0;
       for (const insertedUser of insertedUsers) {
         const refDate = new Date();
+        const randomInt = faker.number.int({ max: 23, min: 0 });
 
         emailVerificationsSeed.emailVerifications[iterationCounter].createdAt =
-          new Date(
-            new Date(insertedUser.createdAt).setFullYear(
-              refDate.getFullYear() + 1,
-            ),
-          );
+          new Date(new Date(insertedUser.createdAt).setHours(randomInt));
 
-        const randomInt = faker.number.int({ max: 10, min: 0 });
         emailVerificationsSeed.emailVerifications[iterationCounter].verifiedAt =
           randomInt % 2 === 0 ?
             new Date(
               new Date(insertedUser.createdAt).setFullYear(
-                refDate.getFullYear() + 2,
+                refDate.getFullYear() + 1,
               ),
             )
           : undefined;
