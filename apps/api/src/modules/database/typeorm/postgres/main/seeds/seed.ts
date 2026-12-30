@@ -57,7 +57,7 @@ async function main() {
       checkIfAlreadyBeenSownQueryText,
       [emailVerificationsSeed.fileName],
     );
-    console.log(emailVerificationsAlreadyBeenSown);
+
     if (!emailVerificationsAlreadyBeenSown.rowCount) {
       const emailVerificationsQueryText = `
         INSERT INTO email_verification(id, user_id, verification_token, created_at, verified_at)
