@@ -78,6 +78,41 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
     }
   }
 
+  public async deleteUnverifiedUsers(): Promise<void> {
+    try {
+      return await this.pgMainTypeOrmProvider
+        .getDataSource()
+        .transaction(async (manager) => {
+          interface ISelectQbOutput {
+            user_id: string;
+          }
+          const emailVerificationDeleteQb = manager
+            .createQueryBuilder()
+            .delete();
+          emailVerificationDeleteQb.from('email_verification');
+          emailVerificationDeleteQb.where(
+            "created_at < now() - interval '1 day'",
+          );
+          emailVerificationDeleteQb.andWhere('verified_at IS NULL');
+          emailVerificationDeleteQb.returning('user_id');
+          const deletedUserIds = (
+            (await emailVerificationDeleteQb.execute()).raw as ISelectQbOutput[]
+          ).map((value) => value.user_id);
+          if (!deletedUserIds.length) return;
+
+          const userDeleteQb = manager.createQueryBuilder().update('users');
+          userDeleteQb.set({ deleted_at: new Date() });
+          userDeleteQb.where('id in (:...deletedUserIds)', { deletedUserIds });
+          await userDeleteQb.execute();
+        });
+    } catch (error) {
+      if (error instanceof QueryFailedError)
+        throw new InternalError(error.driverError);
+
+      throw new InternalError(error);
+    }
+  }
+
   public async findByEmail(user: User): Promise<User | null> {
     try {
       const qb = this.pgMainTypeOrmProvider

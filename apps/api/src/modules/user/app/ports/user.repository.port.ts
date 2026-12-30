@@ -2,6 +2,7 @@ import User from '../../domain/entities/user.entity.js';
 
 export interface IUserRepositoryPort {
   create(user: User): Promise<User>;
+  deleteUnverifiedUsers(): Promise<void>;
   findByEmail(user: User): Promise<User | null>;
   findById(user: User): Promise<User>;
   findExistingUserVerifiedAt(user: User): Promise<User>;

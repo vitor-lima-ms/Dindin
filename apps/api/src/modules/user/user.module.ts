@@ -14,7 +14,12 @@ import { VerifyUserEmailUC } from './app/useCases/verifyEmail.useCase.js';
 
 @Module({
   controllers: [UserController],
-  exports: [FindUserByEmailUC, FindUserByIdUC, FindExistingUserVerifiedAtUC],
+  exports: [
+    FindUserByEmailUC,
+    FindUserByIdUC,
+    FindExistingUserVerifiedAtUC,
+    USER_REPOSITORY,
+  ],
   imports: [BucketModule, MailerModule, PGMainTypeOrmModule],
   providers: [
     CreateUserUC,
