@@ -100,16 +100,16 @@ export default class PGMainTypeOrmMailerRepository implements IMailerRepositoryP
             userId: emailVerification.getUserId().getValue(),
           });
           updateQb.andWhere('verified_at IS NULL');
-          const output = await updateQb.execute();
-          if (!output.affected) {
+          const raw = await updateQb.execute();
+          if (!raw.affected) {
             const verificationQb = manager.createQueryBuilder();
             verificationQb.select('id');
             verificationQb.from('email_verification', 'ev');
             verificationQb.where('user_id = :userId', {
               userId: emailVerification.getUserId().getValue(),
             });
-            const output = await verificationQb.getRawOne();
-            if (!output) throw new UserNotFoundError();
+            const raw = await verificationQb.getRawOne();
+            if (!raw) throw new UserNotFoundError();
 
             throw new UserAlreadyVerifiedEmailError();
           }
