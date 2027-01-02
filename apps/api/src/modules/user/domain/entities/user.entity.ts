@@ -4,6 +4,7 @@ import EmailVerification from '../../../mailer/domain/entities/emailVerification
 import Id from '../valueObjects/id.vo.js';
 import Name from '../valueObjects/name.vo.js';
 import Password from '../valueObjects/password.vo.js';
+import ProfilePhotoKey from '../valueObjects/profilePhotoKey.vo.js';
 import ProfilePhotoUrl from '../valueObjects/profilePhotoUrl.vo.js';
 
 export default class User {
@@ -88,6 +89,13 @@ export default class User {
     return this.profilePhotoUrl;
   }
 
+  private profilePhotoKey: ProfilePhotoKey;
+  public getProfilePhotoKey(): ProfilePhotoKey {
+    if (!this.profilePhotoKey) throw new AccessingUndefinedPropertyError();
+
+    return this.profilePhotoKey;
+  }
+
   private constructor() {}
 
   public static fromCreate(
@@ -112,21 +120,21 @@ export default class User {
     return userFromCreate;
   }
 
-  public static fromFindById(
-    id: string,
-    email: string,
-    firstName: string,
-    lastName: string,
-    passwordHash: string,
-  ): User {
-    const userFromFindById = new User();
-    userFromFindById.id = new Id(id);
-    userFromFindById.email = new Email(email);
-    userFromFindById.firstName = new Name(firstName);
-    userFromFindById.lastName = new Name(lastName);
-    userFromFindById.password = new Password(passwordHash);
+  public static fromFindAllActiveUsersIds(ids: { id: string }[]): User[] {
+    return ids.map((value) => {
+      const user = new User();
+      user.id = new Id(value.id);
+      return user;
+    });
+  }
 
-    return userFromFindById;
+  public static fromFindAllUsersProfilePhotos(keys: string[]): User[] {
+    return keys.map((key) => {
+      const user = new User();
+      user.id = new Id(key);
+      user.profilePhotoKey = new ProfilePhotoKey(key);
+      return user;
+    });
   }
 
   public static fromFindByEmail(
@@ -146,6 +154,23 @@ export default class User {
     return userFromFindByEmail;
   }
 
+  public static fromFindById(
+    id: string,
+    email: string,
+    firstName: string,
+    lastName: string,
+    passwordHash: string,
+  ): User {
+    const userFromFindById = new User();
+    userFromFindById.id = new Id(id);
+    userFromFindById.email = new Email(email);
+    userFromFindById.firstName = new Name(firstName);
+    userFromFindById.lastName = new Name(lastName);
+    userFromFindById.password = new Password(passwordHash);
+
+    return userFromFindById;
+  }
+
   public static fromFindVerifiedAt(verifiedAt: Date | null): User {
     const userFromFindVerifiedAt = new User();
     userFromFindVerifiedAt.emailVerification =
@@ -156,7 +181,9 @@ export default class User {
 
   public static fromGetProfilePhoto(profilePhotoUrl: string): User {
     const userFromGetProfilePhoto = new User();
-    userFromGetProfilePhoto.profilePhotoUrl = new ProfilePhotoUrl(profilePhotoUrl);
+    userFromGetProfilePhoto.profilePhotoUrl = new ProfilePhotoUrl(
+      profilePhotoUrl,
+    );
 
     return userFromGetProfilePhoto;
   }

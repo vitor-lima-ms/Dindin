@@ -113,6 +113,25 @@ export default class PGMainTypeOrmUserRepository implements IUserRepositoryPort 
     }
   }
 
+  public async findAllActiveUsersIds(): Promise<User[]> {
+    try {
+      const qb = this.pgMainTypeOrmProvider
+        .getDataSource()
+        .createQueryBuilder();
+      qb.select('id');
+      qb.from('users', 'u');
+      qb.where('deleted_at IS NULL');
+      const raw = await qb.getRawMany();
+
+      return User.fromFindAllActiveUsersIds(raw);
+    } catch (error) {
+      if (error instanceof QueryFailedError)
+        throw new InternalError(error.driverError);
+
+      throw new InternalError(error);
+    }
+  }
+
   public async findByEmail(user: User): Promise<User | null> {
     try {
       const qb = this.pgMainTypeOrmProvider

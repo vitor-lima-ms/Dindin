@@ -1,4 +1,5 @@
 export interface ICronPort {
+  deleteOrphansProfilePhotos(): Promise<void>;
   deleteUnverifiedUsers(): Promise<void>;
 }
 
